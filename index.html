@@ -549,6 +549,109 @@
       border-color: #60a5fa;
     }
 
+    /* Campo de observação do Dr. Breno (+ Obs) */
+    .obs-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+    .obs-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #1e293b;
+    }
+    .obs-btn.has-obs {
+      border-style: solid;
+      border-color: #fcd34d;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .obs-bubble {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      color: #78350f;
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: pointer;
+      max-width: 280px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .obs-bubble:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+    .obs-editor {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 280px;
+    }
+    .obs-input {
+      width: 100%;
+      min-width: 180px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #93c5fd;
+      background: #fff;
+      color: var(--tx);
+      font: inherit;
+      font-size: 12.5px;
+      line-height: 1.35;
+      resize: vertical;
+    }
+    .obs-input:focus {
+      outline: 2px solid #bfdbfe;
+      border-color: #3b82f6;
+    }
+    .obs-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .obs-actions button {
+      border: 1px solid var(--bd);
+      background: #fff;
+      color: #334155;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .obs-actions button.obs-save {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+    .obs-actions button.obs-save:hover { opacity: 0.92; }
+    .obs-actions button.obs-clear {
+      color: #b42318;
+      border-color: #fecdca;
+      background: #fef3f2;
+    }
+    @media (max-width: 860px) {
+      .obs-bubble, .obs-editor { max-width: 100%; }
+    }
+
     .cal-wrap { display: flex; flex-direction: column; gap: 16px; }
     .cal-month-title {
       font-size: 15px;
@@ -2375,6 +2478,8 @@
         feito: patch.feito !== undefined ? patch.feito : current.feito,
         responsavel: patch.responsavel !== undefined ? patch.responsavel : current.responsavel,
         rpv: patch.rpv !== undefined ? patch.rpv : current.rpv,
+        obs_breno: patch.obs_breno !== undefined ? patch.obs_breno : current.obs_breno,
+        obs_atualizado_em: patch.obs_breno !== undefined ? new Date().toISOString() : current.obs_atualizado_em,
         updatedAtClient: new Date().toISOString()
       };
 
@@ -2461,6 +2566,8 @@
         feito: saved && typeof saved.feito === "boolean" ? saved.feito : !!p.concluido,
         responsavel: saved && typeof saved.responsavel === "string" ? saved.responsavel : defaultResponsavel(p),
         rpv: saved && typeof saved.rpv === "boolean" ? saved.rpv : autoRpv,
+        obs_breno: saved && typeof saved.obs_breno === "string" ? saved.obs_breno : "",
+        obs_atualizado_em: saved && saved.obs_atualizado_em ? saved.obs_atualizado_em : null,
         autoRpv
       };
     }
@@ -2499,6 +2606,7 @@
     let filtroNiv = null;
     let busca = "";
     const abertos = new Set();
+    const obsEditOpen = new Set();
 
     function preparaDados(dados) {
       D = dados;
@@ -2860,14 +2968,123 @@
         )
       );
 
+      const docId = sanitizeDocId(p.processo);
+      const hasObs = Boolean(st.obs_breno && st.obs_breno.trim());
+      const isEditingObs = obsEditOpen.has(docId);
+
+      const btnObs = el(
+        "button",
+        {
+          type: "button",
+          class: "obs-btn" + (hasObs ? " has-obs" : ""),
+          title: hasObs ? "Editar observação do Dr. Breno" : "Adicionar observação do Dr. Breno",
+          onclick: (e) => {
+            stop(e);
+            if (obsEditOpen.has(docId)) obsEditOpen.delete(docId);
+            else obsEditOpen.add(docId);
+            render();
+            if (obsEditOpen.has(docId)) {
+              const ta = document.querySelector(`.obs-input[data-proc="${docId}"]`);
+              if (ta) {
+                ta.focus();
+                ta.setSelectionRange(ta.value.length, ta.value.length);
+              }
+            }
+          }
+        },
+        hasObs ? "✎ Obs" : "+ Obs"
+      );
+
       const actTopKids = [btnFeito, btnRpv];
       if (p.aud) actTopKids.push(buildAgendaButton(p));
+      actTopKids.push(btnObs);
+
+      let obsNode = null;
+      if (isEditingObs) {
+        const ta = el("textarea", {
+          class: "obs-input",
+          "data-proc": docId,
+          rows: "2",
+          placeholder: "Observação do Dr. Breno..."
+        });
+        ta.value = st.obs_breno || "";
+        ta.onclick = stop;
+
+        const btnSave = el(
+          "button",
+          {
+            type: "button",
+            class: "obs-save",
+            onclick: (e) => {
+              stop(e);
+              const val = ta.value.trim();
+              obsEditOpen.delete(docId);
+              persistProcessState(p, { obs_breno: val });
+            }
+          },
+          "Salvar"
+        );
+
+        const btnClear = el(
+          "button",
+          {
+            type: "button",
+            class: "obs-clear",
+            onclick: (e) => {
+              stop(e);
+              obsEditOpen.delete(docId);
+              persistProcessState(p, { obs_breno: "" });
+            }
+          },
+          "Limpar"
+        );
+
+        const btnCancel = el(
+          "button",
+          {
+            type: "button",
+            onclick: (e) => {
+              stop(e);
+              obsEditOpen.delete(docId);
+              render();
+            }
+          },
+          "Cancelar"
+        );
+
+        obsNode = el(
+          "div",
+          { class: "obs-editor", onclick: stop },
+          ta,
+          el("div", { class: "obs-actions" }, btnSave, btnClear, btnCancel)
+        );
+      } else if (hasObs) {
+        obsNode = el(
+          "div",
+          {
+            class: "obs-bubble",
+            title: "Clique para editar observação",
+            onclick: (e) => {
+              stop(e);
+              obsEditOpen.add(docId);
+              render();
+              const ta = document.querySelector(`.obs-input[data-proc="${docId}"]`);
+              if (ta) {
+                ta.focus();
+                ta.setSelectionRange(ta.value.length, ta.value.length);
+              }
+            }
+          },
+          st.obs_breno
+        );
+      }
 
       return el(
         "div",
         { class: "act-group", onclick: stop },
         el("div", { class: "act-top" }, ...actTopKids),
-        el("div", { class: "resp-row" }, ...respBtns)
+        el("div", { class: "resp-row" }, ...respBtns),
+        obsNode
       );
     }
 
