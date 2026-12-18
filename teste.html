@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Painel de Prazos – GAP / PGM Vitória (Teste)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --tx: #1d2430;
+      --mu: #667085;
+      --bd: #e2e6ec;
+      --navy: #0f2a4a;
+      --navy-2: #173b66;
+      --venc: #7a271a;
+      --red: #d92d20;
+      --ora: #f17a0b;
+      --yel: #d9a406;
+      --blu: #2e90fa;
+      --grn: #12a15f;
+      --gry: #98a2b3;
+      --rpv: #7c3aed;
+      --rpv-bg: #f5f3ff;
+      --rpv-bd: #ddd6fe;
+      --raq: #0284c7;
+      --and: #0d9488;
+      --ali: #db2777;
+      --shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 14px/1.45 "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--tx);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      padding: 16px 22px;
+      box-shadow: 0 2px 10px rgba(15, 42, 74, 0.18);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .test-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    header p {
+      margin: 4px 0 0;
+      color: #c4d0de;
+      font-size: 12px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+    .sync-pill.live .sync-dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28);
+    }
+    .sync-pill.err .sync-dot {
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .scard {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-top: 4px solid var(--c, var(--navy));
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .scard:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(16, 24, 40, 0.08);
+    }
+    .scard.on {
+      box-shadow: 0 0 0 2px var(--navy);
+      border-color: var(--navy);
+    }
+    .scard b {
+      display: block;
+      font-size: 24px;
+      line-height: 1.1;
+      color: var(--tx);
+    }
+    .scard span {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--mu);
+      font-weight: 500;
+    }
+
+    /* Urgency strip */
+    .urg-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .urg-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--tx);
+      transition: all 0.12s ease;
+    }
+    .urg-chip i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--c);
+      display: inline-block;
+    }
+    .urg-chip b { font-weight: 700; }
+    .urg-chip.on {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* Pill Filter Bar & Search */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .pill {
+      border: 1px solid var(--bd);
+      background: #f8fafc;
+      color: #344054;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+    .pill:hover { background: #eef2f6; }
+    .pill.on {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .pill .cnt {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+    }
+    .pill.on .cnt {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 220px;
+      max-width: 360px;
+    }
+    #q {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--bd);
+      border-radius: 999px;
+      font: inherit;
+      font-size: 13px;
+      background: #f8fafc;
+      outline: none;
+    }
+    #q:focus {
+      background: #fff;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(15, 42, 74, 0.1);
+    }
+
+    /* Config notice */
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .notice button {
+      border: 1px solid #f59e0b;
+      background: #fff;
+      color: #92400e;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Desktop Table */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    th, td {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--bd);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #eef2f6;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #475467;
+      font-weight: 700;
+    }
+    tr.row {
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.2s ease;
+    }
+    tr.row:hover td { background: #f8fafc; }
+    tr.row td:first-child { border-left: 6px solid var(--c); }
+    tr.row.is-feito {
+      opacity: 0.56;
+      background: #f9fafb;
+    }
+    tr.row.is-feito:hover td { background: #f2f4f7; }
+    tr.row.is-feito .proc-num,
+    tr.row.is-feito .peca-txt {
+      text-decoration: line-through;
+      text-decoration-color: #98a2b3;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--c);
+      white-space: nowrap;
+    }
+    .mu { color: var(--mu); font-size: 12px; }
+    .proc-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .proc-num {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--navy);
+    }
+    .copy-btn {
+      border: 1px solid var(--bd);
+      background: #fff;
+      color: var(--mu);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--navy); border-color: var(--navy); }
+
+    .tags-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .tag-mini {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #eef2f6;
+      color: #344054;
+    }
+    .tag-mini.aud { background: #e0f2fe; color: #0369a1; }
+    .tag-mini.rpv-auto { background: var(--rpv-bg); color: var(--rpv); border: 1px solid var(--rpv-bd); }
+
+    /* Interactive Chips per Row */
+    .actions-cell {
+      min-width: 245px;
+    }
+    .act-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .act-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chk-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--bd);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      color: #344054;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+    .chk-chip:hover { border-color: #98a2b3; }
+    .chk-chip .box-ic {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1.5px solid #98a2b3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      line-height: 1;
+      background: #fff;
+    }
+    .chk-chip.feito.on {
+      background: #ecfdf3;
+      border-color: #12a15f;
+      color: #05603a;
+    }
+    .chk-chip.feito.on .box-ic {
+      background: #12a15f;
+      border-color: #12a15f;
+      color: #fff;
+    }
+    .chk-chip.rpv.pre {
+      background: var(--rpv-bg);
+      border-color: #c4b5fd;
+      color: var(--rpv);
+    }
+    .chk-chip.rpv.on {
+      background: var(--rpv);
+      border-color: var(--rpv);
+      color: #fff;
+    }
+    .chk-chip.rpv.on .box-ic {
+      background: #fff;
+      border-color: #fff;
+      color: var(--rpv);
+    }
+
+    .resp-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .resp-chip {
+      border: 1px solid var(--bd);
+      background: #f8fafc;
+      color: #475467;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .resp-chip:hover { background: #eef2f6; }
+    .resp-chip.on[data-r="Andréia"] { background: var(--and); border-color: var(--and); color: #fff; }
+    .resp-chip.on[data-r="Aline"] { background: var(--ali); border-color: var(--ali); color: #fff; }
+    .resp-chip.on[data-r="Com Raquel"] { background: var(--raq); border-color: var(--raq); color: #fff; }
+
+    /* Detail Drawer */
+    tr.det > td {
+      background: #fafbfd;
+      padding: 12px 16px;
+    }
+    .dtabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .dtabs button {
+      border: 1px solid var(--bd);
+      background: #fff;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+    }
+    .dtabs button.on {
+      background: #e8eef7;
+      border-color: #9fb3cf;
+      font-weight: 600;
+    }
+    .box {
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      margin-bottom: 8px;
+    }
+    .box h4 { margin: 0 0 4px; font-size: 13px; color: #344054; }
+    .alert { background: #fef3f2; border-color: #fda29b; color: #912018; }
+    .ok { background: #ecfdf3; border-color: #a6f4c5; color: #05603a; }
+
+    /* Mobile Cards */
+    .mobile-list { display: none; flex-direction: column; gap: 10px; }
+    .mcard {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-left: 6px solid var(--c);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+    .mcard.is-feito { opacity: 0.56; background: #f9fafb; }
+    .mcard-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .mcard-body { font-size: 13px; margin-bottom: 10px; }
+    .mcard-det { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--bd); }
+
+    footer {
+      color: var(--mu);
+      font-size: 11.5px;
+      text-align: center;
+      padding: 18px 12px 28px;
+    }
+
+    @media (max-width: 820px) {
+      .hide-m { display: none; }
+    }
+    @media (max-width: 760px) {
+      .table-wrap { display: none; }
+      .mobile-list { display: flex; }
+      .search-wrap { max-width: 100%; min-width: 100%; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>
+          Painel de Prazos – GAP / PGM Vitória
+          <span class="test-tag">Versão de Teste</span>
+        </h1>
+        <p id="sub">Carregando dados...</p>
+      </div>
+      <div class="sync-pill" id="syncPill" title="Status da sincronização em tempo real">
+        <span class="sync-dot"></span>
+        <span id="syncText">Inicializando...</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice" id="configNotice" style="display:none">
+      <span>
+        <strong>Modo local ativo (<code>localStorage</code>):</strong> para sincronizar em tempo real entre o celular e o computador do Dr. Breno, cole o bloco <code>firebaseConfig</code> no início do script em <code>painel/teste.html</code> (ou salve em <code>firebase-config.json</code>).
+      </span>
+      <button type="button" id="hideNotice">Ocultar</button>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div class="urg-strip" id="urgStrip"></div>
+
+    <div class="controls-bar">
+      <div class="pills" id="pillFilters"></div>
+      <div class="search-wrap">
+        <input id="q" type="search" placeholder="Buscar processo, assunto, peça, juízo...">
+      </div>
+    </div>
+
+    <div id="view"></div>
+  </main>
+
+  <footer>
+    Versão de teste com checagens em tempo real · O painel oficial (<code>index.html</code>) permanece intacto.
+  </footer>
+
+  <script type="module">
+    // =========================================================================
+    // 1. FIREBASE_CONFIG_PLACEHOLDER
+    // Cole aqui o objeto firebaseConfig do Console do Firebase (Configurações do Projeto -> Seus aplicativos -> Web):
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "COLE_AQUI_SUA_API_KEY",
+      authDomain: "COLE_AQUI_SEU_AUTH_DOMAIN",
+      projectId: "COLE_AQUI_SEU_PROJECT_ID",
+      storageBucket: "COLE_AQUI_SEU_STORAGE_BUCKET",
+      messagingSenderId: "COLE_AQUI_SEU_SENDER_ID",
+      appId: "COLE_AQUI_SEU_APP_ID"
+    };
+
+    const FIRESTORE_COLLECTION = "status_processos";
+    const LOCAL_STORAGE_KEY = "gap_painel_teste_status_v1";
+
+    // Dados reais de fallback (injetados a partir de dados.json caso fetch('dados.json') não esteja disponível no GitHub Pages)
+    const D_EMBEDDED = {
+    "geradoEm":  "2026-12-18 11:06",
+    "prazos":  [
+                   {
+                       "linha":  3,
+                       "prazo":  "23/11/2026",
+                       "prazoIso":  "2026-11-23",
+                       "juizo":  "TRT",
+                       "processo":  "0000253-51.2026.5.17.0010",
+                       "peca":  "AIJ - 14:10h",
+                       "assunto":  "Verbas trabalhistas. Contestação já apresentada.",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  4,
+                       "prazo":  "09/12/2026",
+                       "prazoIso":  "2026-12-09",
+                       "juizo":  "TJES",
+                       "processo":  "5003664-72.2026.8.08.0024",
+                       "peca":  "Agravo interno em RE no Recurso Inominado",
+                       "assunto":  "Contratação temporária",
+                       "observacao":  "Dispensa autorizada. Processo armazenado.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  5,
+                       "prazo":  "30/11/2026",
+                       "prazoIso":  "2026-11-30",
+                       "juizo":  "TRT",
+                       "processo":  "0000039-54.2026.5.17.0012",
+                       "peca":  "AIJ - 13:30h",
+                       "assunto":  "Verbas trabalhistas. Contestação já apresentada.",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  6,
+                       "prazo":  "01/12/2026",
+                       "prazoIso":  "2026-12-01",
+                       "juizo":  "TRT",
+                       "processo":  "0001408-19.2026.5.17.0001",
+                       "peca":  "AIJ - 10:20h",
+                       "assunto":  "Orbenk Administração e Serviços. Conversão do pedido de demissão em dispensa sem justa causa + verbas trabalhistas",
+                       "observacao":  "Documentação já anexada ao fluxo. Contestação juntada ao fluxo para protocolo do Eron.",
+                       "apoio":  "Raquel",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  7,
+                       "prazo":  "10/dez",
+                       "prazoIso":  "2026-12-10",
+                       "juizo":  "TJ/ES",
+                       "processo":  "5049166-05.2024.8.08.0024",
+                       "peca":  "-",
+                       "assunto":  "Anulação de ato administrativo - candidato inapto na heteroidentificação - concurso de professores",
+                       "observacao":  "Tema recorrente. Autos remetidos a segunda instância para julgamento da Apelção do autor.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  8,
+                       "prazo":  "09/12/2026",
+                       "prazoIso":  "2026-12-09",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5035368-74.2024.8.08.0024",
+                       "peca":  "SESSÃO VIRTUAL DE JULGAMENTO das 12:00 do dia 09/12/2026 ás 23:59 do dia 15/12/2026",
+                       "assunto":  "Anulação de ato administrativo - aposentadoria por incapacidade.",
+                       "observacao":  "Enviar ao apoio para acompanhamento do julgamento",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  9,
+                       "prazo":  "25/01/2027",
+                       "prazoIso":  "2027-01-25",
+                       "juizo":  "TRT",
+                       "processo":  "0001542-46.2026.5.17.0001",
+                       "peca":  "AIJ - 14:30h",
+                       "assunto":  "Apresentar contestação (acordo entre as partes homologado)",
+                       "observacao":  "Processo encaminhado para o CEJUSC.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  10,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5030695-04.2025.8.08.0024",
+                       "peca":  "Ciência simples.",
+                       "assunto":  "Intimação negativa seguimento RE parte contrária.",
+                       "observacao":  "Tema recorrente; Rext negado com base no art. 1.030, I, “a”, do CPC,",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  11,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0001838-48.2015.5.17.0003",
+                       "peca":  "-",
+                       "assunto":  "Responsabilidade subsidiária",
+                       "observacao":  "Execução provisória",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  12,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0001162-14.2026.5.17.0004",
+                       "peca":  "-",
+                       "assunto":  "Responsabilidade subsidiária",
+                       "observacao":  "Pedidos autorais improcedentes no tocante a responsabilidade do Município.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  13,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT 2°",
+                       "processo":  "0000089-07.2026.5.17.0004",
+                       "peca":  "-",
+                       "assunto":  "Responsabilidade subsidiária",
+                       "observacao":  "Tema recorrente",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  14,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT 2°",
+                       "processo":  "0002029-19.2026.5.17.0000",
+                       "peca":  "-",
+                       "assunto":  "Execução individual sentença",
+                       "observacao":  "Autos arquivados",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  15,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT 2°",
+                       "processo":  "0000168-20.2025.5.17.0004",
+                       "peca":  "-",
+                       "assunto":  "Indeferimento do pedido de concessão da justiça gratuita",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  16,
+                       "prazo":  "10/12/2026",
+                       "prazoIso":  "2026-12-10",
+                       "juizo":  "TRT",
+                       "processo":  "0000217-94.2026.5.17.0014",
+                       "peca":  "Contrarrazões ao RO",
+                       "assunto":  "Responsabilidade subsidiária",
+                       "observacao":  "Tema recorrente",
+                       "apoio":  "Raquel",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  17,
+                       "prazo":  "14/12/2026",
+                       "prazoIso":  "2026-12-14",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5029590-26.2024.8.08.0024",
+                       "peca":  "Agravo Interno",
+                       "assunto":  "Negado seguimento ao RE no Juizado Especial. Nulidade de contrato temporário.",
+                       "observacao":  "Dispensa recursal autorizada.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  18,
+                       "prazo":  "14/12/2026",
+                       "prazoIso":  "2026-12-14",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5007566-67.2025.8.08.0024",
+                       "peca":  "Agravo Interno",
+                       "assunto":  "Negado seguimento ao RE no Juizado Especial. Nulidade de contrato temporário.",
+                       "observacao":  "Dispensa recursal autorizada.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  19,
+                       "prazo":  "15/12/2026",
+                       "prazoIso":  "2026-12-15",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5047868-41.2025.8.08.0024",
+                       "peca":  "Agravo Interno",
+                       "assunto":  "Negado seguimento ao RE no Juizado Especial. Nulidade de contrato temporário.",
+                       "observacao":  "Dispensa recursal autorizada.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  20,
+                       "prazo":  "15/12/2026",
+                       "prazoIso":  "2026-12-15",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5008660-16.2026.8.08.0024",
+                       "peca":  "Agravo Interno",
+                       "assunto":  "Negado seguimento ao RE no Juizado Especial. Nulidade de contrato temporário.",
+                       "observacao":  "Dispensa recursal autorizada.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  21,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5007094-66.2025.8.08.0024",
+                       "peca":  "Ciência",
+                       "assunto":  "Anulação de candidato desclassificado por heteroidentificação",
+                       "observacao":  "Tema recorrente; Julgado improcedente pedido autoral. Armazenado.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  22,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5049504-72.2026.8.08.0035",
+                       "peca":  "Manifestação simples",
+                       "assunto":  "Comprovar cumprimento decisão liminar que determina o desconto no contracheque de alimentos provisórios.",
+                       "observacao":  "Armazenado pelo Eron.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  23,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5049943-87.2024.8.08.0024",
+                       "peca":  "Ciência.",
+                       "assunto":  "RPV pago.",
+                       "observacao":  "Alvará expedido.Armazenado.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  24,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0000299-49.2026.5.17.0007",
+                       "peca":  "Contrarrazões RO",
+                       "assunto":  "Reclamação Trabalhista: adicionais e outras verbas",
+                       "observacao":  "Julgado improcedente o pedido autoral. Márcia protocolou Contrarrazoes. Armazenado.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  25,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT 2°",
+                       "processo":  "0000089-07.2026.5.17.0004",
+                       "peca":  "Apenas ciência",
+                       "assunto":  "Responsabilidade subsidiária do Municipio afastada.",
+                       "observacao":  "Tema recorrente. Armazenado.",
+                       "apoio":  "Enviar para Raquel",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  26,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJ/ GTF",
+                       "processo":  "5002364-17.2022.8.08.0024",
+                       "peca":  "Solicitar a Andreia abertura de processos de pagamento e juntar o Ateste",
+                       "assunto":  "Exceção de pré - executividade",
+                       "observacao":  "Ofício de RPV expedido. Está com a Teresa.",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  27,
+                       "prazo":  "15/12/2026",
+                       "prazoIso":  "2026-12-15",
+                       "juizo":  "TRT",
+                       "processo":  "0001972-59.2026.5.17.0013",
+                       "peca":  "AIJ PRESENCIAL - 13:05h",
+                       "assunto":  "Sindicato. Ação de cumprimento de norma coletiva. Empresa de limpeza Arautos Serviços Terceirizados Ltda. e gestora AGIR.",
+                       "observacao":  "Contestação apresentada por Eron",
+                       "apoio":  "Raquel",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  28,
+                       "prazo":  "15/12/2026",
+                       "prazoIso":  "2026-12-15",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5017175-83.2024.8.08.0000",
+                       "peca":  "Manifestação simples",
+                       "assunto":  "Intimaçao para pagaento de custas finais sobre agravo de instrumento não conhecido por perda de objeto. Apenas peticionar requererendo o reconhecimento da isenção.",
+                       "observacao":  "Perda do objeto do agravo",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  29,
+                       "prazo":  "17/12/2026",
+                       "prazoIso":  "2026-12-17",
+                       "juizo":  "TRT",
+                       "processo":  "0001024-41.2026.5.17.0006",
+                       "peca":  "Contrarrazões ao RO",
+                       "assunto":  "Responsabilidade subsidiária",
+                       "observacao":  "",
+                       "apoio":  "Raquel",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  30,
+                       "prazo":  "18/12/2026",
+                       "prazoIso":  "2026-12-18",
+                       "juizo":  "TJES",
+                       "processo":  "5049300-95.2025.8.08.0024",
+                       "peca":  "Impugnação cálculos execução.",
+                       "assunto":  "Calculos e petição anexadas ao SPA por Aline.",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "#A6A6A6",
+                       "corPeca":  "#A6A6A6",
+                       "corApoio":  "#A6A6A6",
+                       "concluido":  true
+                   },
+                   {
+                       "linha":  31,
+                       "prazo":  "21/01/2027",
+                       "prazoIso":  "2027-01-21",
+                       "juizo":  "TJES",
+                       "processo":  "5052245-21.2026.8.08.0024",
+                       "peca":  "Contestação",
+                       "assunto":  "Anulação de ato administrativo - restituição de valores retidos de vencimento do servidor",
+                       "observacao":  "Indeferido pedido liminar de restituição de valores. Documentação solicitada ao apoio.",
+                       "apoio":  "Confirmar data final do prazo no PJE",
+                       "corLinha":  "",
+                       "corPeca":  "#FFC000",
+                       "corApoio":  "#FF0000",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  32,
+                       "prazo":  "02/02/2027",
+                       "prazoIso":  "2027-02-02",
+                       "juizo":  "TRT",
+                       "processo":  "0001060-92.2026.5.17.0003",
+                       "peca":  "Razões finais",
+                       "assunto":  "Mera alegação generica de culpa in vigilando para responsabilidade subsidiária por verbas trabalhistas e previdenciarias.",
+                       "observacao":  "Prazo de 10 dias intimado na audiência",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "#FFFFFF",
+                       "corApoio":  "#FFFFFF",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  33,
+                       "prazo":  "02/02/2027",
+                       "prazoIso":  "2027-02-02",
+                       "juizo":  "TJES",
+                       "processo":  "5041533-06.2025.8.08.0024",
+                       "peca":  "Solicitar a Andreia abertura de processos de pagamento e juntar o Ateste",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Cálculos homologados, Município deixou de apresentar impugnação aos cálculos",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  34,
+                       "prazo":  "02/02/2027",
+                       "prazoIso":  "2027-02-02",
+                       "juizo":  "TJES",
+                       "processo":  "5028453-38.2026.8.08.0024",
+                       "peca":  "-",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Cálculos homologados, Município deixou de apresentar impugnação aos cálculos.",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  35,
+                       "prazo":  "02/02/2027",
+                       "prazoIso":  "2027-02-02",
+                       "juizo":  "TJES",
+                       "processo":  "5026663-19.2026.8.08.0024",
+                       "peca":  "-",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Cálculos homologados, Município deixou de apresentar impugnação aos cálculos.",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  36,
+                       "prazo":  "02/02/2027",
+                       "prazoIso":  "2027-02-02",
+                       "juizo":  "TJES",
+                       "processo":  "5011868-42.2025.8.08.0024",
+                       "peca":  "Manifestação: apresentação de quesitos",
+                       "assunto":  "Anulação de concurso da guarda municipal: autor eliminado no psicotécnico",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  37,
+                       "prazo":  "02/02/2027",
+                       "prazoIso":  "2027-02-02",
+                       "juizo":  "TJES",
+                       "processo":  "5039002-10.2026.8.08.0024",
+                       "peca":  "-",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Cálculos homologados, Município deixou de apresentar impugnação aos cálculos.",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  38,
+                       "prazo":  "02/02/2027",
+                       "prazoIso":  "2027-02-02",
+                       "juizo":  "TRT",
+                       "processo":  "0001632-98.2024.5.17.0009",
+                       "peca":  "Embargos execução",
+                       "assunto":  "Redirecionamento de execução trabalhista. Pedir dispensa. Respons. Reconhecida em decisão transitada. Preclusa homologação dos cálculos. Inadimplemento do devedor principal (Tema 133 TST).",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  39,
+                       "prazo":  "04/02/2027",
+                       "prazoIso":  "2027-02-04",
+                       "juizo":  "TJES",
+                       "processo":  "5028271-52.2026.8.08.0024",
+                       "peca":  "Manifestação",
+                       "assunto":  "Anulação de ato admnistrativo - aposentadoria por incapacidade",
+                       "observacao":  "Documentos requeridos por Eron",
+                       "apoio":  "",
+                       "corLinha":  "#FFFFFF",
+                       "corPeca":  "#FFFFFF",
+                       "corApoio":  "#FFFFFF",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  40,
+                       "prazo":  "05/02/2027",
+                       "prazoIso":  "2027-02-05",
+                       "juizo":  "TJES",
+                       "processo":  "1080288-18.1998.8.08.0024",
+                       "peca":  "Solicitar a Andreia abertura de processos de pagamento e juntar o Ateste",
+                       "assunto":  "Correção salarial - odontologia",
+                       "observacao":  "Ofício de RPV expedido/ Aguardar o tribunal expedir o precatório",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  41,
+                       "prazo":  "06/02/2027",
+                       "prazoIso":  "2027-02-06",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5031083-38.2024.8.08.0024",
+                       "peca":  "Contrarrazões ao Rext e ao Resp",
+                       "assunto":  "Candidato aprovado fora do número de vagas",
+                       "observacao":  "Tema recorrente; decurso do prazo de",
+                       "apoio":  "Enviar para Raquel",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "#FFFF00",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  42,
+                       "prazo":  "17/02/2027",
+                       "prazoIso":  "2027-02-17",
+                       "juizo":  "TJES",
+                       "processo":  "5053960-98.2026.8.08.0024",
+                       "peca":  "Impugnação cumprimento sent.",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Calculos apresentados pela Andrea. Concordar com cálculos do exequente.",
+                       "apoio":  "Raquel",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "#92D050",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  43,
+                       "prazo":  "06/04/2027",
+                       "prazoIso":  "2027-04-06",
+                       "juizo":  "TRT",
+                       "processo":  "00000963-71.2026.5.17.0010",
+                       "peca":  "AIJ - 14:30h",
+                       "assunto":  "Verbas trabalhistas. Contestação já apresentada.",
+                       "observacao":  "AIJ redesignada",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "#FFFF00",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  44,
+                       "prazo":  "10/03/2027",
+                       "prazoIso":  "2027-03-10",
+                       "juizo":  "TRT",
+                       "processo":  "0000708-16.2026.5.17.0010",
+                       "peca":  "AIJ PRESENCIAL - 9:00h",
+                       "assunto":  "Apresetar Contestação. Responsabilidade subsidiária. Contestação já protocolada e posteriormente excluída. Aproveitar peça anexada à timeline.",
+                       "observacao":  "Documentos solicitados ao apoio.",
+                       "apoio":  "Raquel",
+                       "corLinha":  "",
+                       "corPeca":  "#FFFF00",
+                       "corApoio":  "#F2CEEF",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  46,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5030221-33.2025.8.08.0024",
+                       "peca":  "Contestação",
+                       "assunto":  "Base de cálculo de insalubridade",
+                       "observacao":  "Tema recorrente. Eron já pediu documentos",
+                       "apoio":  "DEVOLUÇÃO LICENÇA",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "#FD2347",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  47,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5056870-98.2026.8.08.0024",
+                       "peca":  "Contestação",
+                       "assunto":  "Desvirtuamento de contratação temporária",
+                       "observacao":  "Ciência tácita 21/01/2027. Documentos solicitados ao apoio.",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  48,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5058894-02.2026.8.08.0024",
+                       "peca":  "Contestação",
+                       "assunto":  "Pedido de prorrogação de contrato temporário com prazo certo para encerramento, fundado na necessidade de continuidade dos servios em razão da realização de novo com urso.",
+                       "observacao":  "Ciência tácita 21/01/2027",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  49,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5001334-05.2026.8.08.0024",
+                       "peca":  "SESSÃO DE JULGAMENTO das 09:00 horas do dia 30/11/2026, às 9:00 horas do dia 16/12/2026",
+                       "assunto":  "Pedido de CTC para servidor exonerado",
+                       "observacao":  "ENVIADA AO APOIO PARA ACOMPANHAMENTO DA SESSÃO",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  50,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5001334-05.2026.8.08.0025",
+                       "peca":  "Agravo em Resp",
+                       "assunto":  "Candidato excuído do concurso",
+                       "observacao":  "Julgamento do Resp apresentado pelo Município; recurso desprovido.",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  51,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0001860-36.2025.5.17.0010",
+                       "peca":  "SESSÃO DE JULGAMENTO da 3ª Turma do dia 21/01/2027 às 13:30.",
+                       "assunto":  "Responsabilidade subsidiária - IAPE",
+                       "observacao":  "Enviar para apoio para acompanhamento da sessão",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  52,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5058826-52.2026.8.08.0024",
+                       "peca":  "Contestação",
+                       "assunto":  "Candidato que não apresentou documentação exigida no edital do concurso",
+                       "observacao":  "Requerer ao apoio subsídios da secretária responsavél pelo certame",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  53,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5044630-48.2024.8.08.0024",
+                       "peca":  "-",
+                       "assunto":  "Concessão de redução de jornada de trabalho",
+                       "observacao":  "Processo encaminhado ao tribunal sem contrarrazões",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  54,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5034016-13.2026.8.08.0024",
+                       "peca":  "Apelação",
+                       "assunto":  "Isenção de IRPF",
+                       "observacao":  "Processo julgado procedente para a parte autora",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  55,
+                       "prazo":  "29/01/2027",
+                       "prazoIso":  "2027-01-29",
+                       "juizo":  "TJES",
+                       "processo":  "5001771-46.2026.8.08.0024",
+                       "peca":  "-",
+                       "assunto":  "Nulidade de contrato temporário",
+                       "observacao":  "Autos remetidos ao tribunal",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  56,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5025787-64.2026.8.08.0024",
+                       "peca":  "Contestação",
+                       "assunto":  "Nulidade de contrato temporário",
+                       "observacao":  "Pedir subsídios ao apoio(fichas funcionais e financeiras, contratos, aditivos, informações)",
+                       "apoio":  "Enviar para Raquel",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  57,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5039832-73.2026.8.08.0024",
+                       "peca":  "Contrarrazões ao ED",
+                       "assunto":  "Ação Declaratória c/c Cobrança de Diferenças de Adicional de Insalubridade e Definição da Basse de Cálculo com Pedido de Prova Técnica Pericial”,",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  58,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5044863-11.2025.8.08.0024",
+                       "peca":  "-",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Julgado procedente os embargos; concordância do município",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  59,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5001840-15.2025.8.08.0024",
+                       "peca":  "Contrarrazões ao ED",
+                       "assunto":  "declaração incidental de inconstitucionalidade e de ilegalidad do art. 15, VII, e o art. 16 da Portaria nº 081/2024 da Secretaria Municipal de Saúde",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  60,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5048037-28.2025.8.08.0024",
+                       "peca":  "Impugnação cumprimento sent.",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Solicitar cálculos ao apoio",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  61,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5029443-29.2026.8.08.0024",
+                       "peca":  "Contrarrazões ao ED",
+                       "assunto":  "Mandado de segurança objetivando a restrição de determinadas funções da autora médica",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  62,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5002589-32.2025.8.08.0024",
+                       "peca":  "Manifestação laudo pericial",
+                       "assunto":  "Majoração do adicional de insalubridade durante a COVID",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  63,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5016510-92.2024.8.08.0024",
+                       "peca":  "Apelação",
+                       "assunto":  "Majoração do adicional de insalubridade - assistente administrativo em UBS",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  64,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5036370-11.2026.8.08.0024",
+                       "peca":  "Impugnação cumprimento sent.",
+                       "assunto":  "1/3 sobre 45 dias - magistério",
+                       "observacao":  "Cálculos apresentados pela contadoria do Juízo",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  65,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "0011579-83.2014.8.08.0024",
+                       "peca":  "ARQUIVAMENTO",
+                       "assunto":  "Responsabilidade subsidiária",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  66,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5044213-27.2026.8.08.0024",
+                       "peca":  "Contestação",
+                       "assunto":  "Supressão de abono de permanência",
+                       "observacao":  "Solicitar documentos ao apoio",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  67,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5029821-82.2026.8.08.0024",
+                       "peca":  "Apelaçao",
+                       "assunto":  "Nulidade de contratação temporária - FGTS",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  68,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5058809-16.2026.8.08.0024",
+                       "peca":  "Agravo de instrumento",
+                       "assunto":  "Candidato não convocado",
+                       "observacao":  "Concessão de tutela de urgência - enviar ao apoio para emissão de circular para cumprimento da decisão",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  69,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5058834-29.2026.8.08.0024",
+                       "peca":  "Agravo de instrumento",
+                       "assunto":  "Candidato não enquadrado como Pcd",
+                       "observacao":  "Concessão de tutela de urgência - enviar ao apoio para emissão de circular para cumprimento da decisão",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  70,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5009576-50.2026.8.08.0024",
+                       "peca":  "-",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Ofício de RPV expedido/ solicitar abertura de pagamento e juntar o ateste",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  71,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0000922-10.2026.5.17.0009",
+                       "peca":  "-",
+                       "assunto":  "Reconhecimento de relação de emprego / Dano moral",
+                       "observacao":  "Execução extinta por cumprimento integral do acordo",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  72,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0001963-24.2026.5.17.0005",
+                       "peca":  "Contestação",
+                       "assunto":  "Responsabilidade subsidiária - SINDILIMPE\\ES",
+                       "observacao":  "Negada tutela de urgência/ audiência presencial",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  73,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0001124-93.2026.5.17.0006",
+                       "peca":  "Manifestação laudo pericial",
+                       "assunto":  "Pedido de grau máximo de inslaubridade",
+                       "observacao":  "Laudo do perito favorável ao autor da demanda",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  74,
+                       "prazo":  "30/03/2027",
+                       "prazoIso":  "2027-03-30",
+                       "juizo":  "TRT",
+                       "processo":  "0001296-29.2026.5.17.0008",
+                       "peca":  "AUDIÊNCIA HÍBRIDA para o dia 30/03/2027, às 13h10 UNA",
+                       "assunto":  "Responsabilidade subsidiária - SPEED SERV",
+                       "observacao":  "Pedir subsídios ao apoio(DOCUMENTOS DA EMPRESA, PROCESSOS DE PAGAMENTO)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "#FFFF00",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  75,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5058871-56.2026.8.08.0024",
+                       "peca":  "Contestação",
+                       "assunto":  "Nulidade de contrato temporário",
+                       "observacao":  "Solicitar documentos ao apoio (fichas; contratos, aditivos)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  76,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0001034-79.2026.5.17.0008",
+                       "peca":  "Contrarrazões ao RO",
+                       "assunto":  "Responsabilidade subsidiária",
+                       "observacao":  "",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  77,
+                       "prazo":  "01/02/2027",
+                       "prazoIso":  "2027-02-01",
+                       "juizo":  "TRT",
+                       "processo":  "0001996-17.2026.5.17.0004",
+                       "peca":  "audiência UNA PRESENCIAL 01/02/2027 13:20",
+                       "assunto":  "Responsabilidade subsidiária -ATIVA",
+                       "observacao":  "Solicitar documentos ao apoio (contratos da empresa, processos de pagamento se houver)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "#FFFF00",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  78,
+                       "prazo":  "10/03/2027",
+                       "prazoIso":  "2027-03-10",
+                       "juizo":  "TRT",
+                       "processo":  "0001061-44.2026.5.17.0014",
+                       "peca":  "Ciência redesignação de audiência audiência de AIJ - 10/03/2027 15:20",
+                       "assunto":  "Responsabilidade subsidiária - GROUNT",
+                       "observacao":  "Contestação do município de vitoria nao apresentada (Eron fez a audiência)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "#FFFF00",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  79,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5044453-50.2025.8.08.0024",
+                       "peca":  "Despacho de RPV",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "RPV nº 2341/2026 expedida em 16/12/2026 (60 dias). Solicitar abertura do paagmento e juntar o ateste",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  80,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5032857-35.2026.8.08.0024",
+                       "peca":  "Apelação (cumprimento de sentença)",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Município não juntou a impugnação",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  81,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5000579-78.2026.8.08.0024",
+                       "peca":  "Ciência decisão de ED",
+                       "assunto":  "Adicional de insalubridade 40% - pandemia",
+                       "observacao":  "Sentença de improcedência mantida nos ED do autor.",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  82,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5044290-70.2025.8.08.0024",
+                       "peca":  "Ciência de retorno dos autos",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Descida dos autos após acórdão (trânsito em 14/12/2026).",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  83,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5023805-83.2024.8.08.0024",
+                       "peca":  "Ciência de retorno dos autos",
+                       "assunto":  "Candidata aprovada fora do numero de vagas",
+                       "observacao":  "Transitado em julgado",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  84,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5043751-41.2024.8.08.0024",
+                       "peca":  "Ciência de acórdão",
+                       "assunto":  "Nomeação em concurso público - PcD fora das vagas",
+                       "observacao":  "Acórdão negou provimento ao recurso da autora.",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  86,
+                       "prazo":  "29/01/2027",
+                       "prazoIso":  "2027-01-29",
+                       "juizo":  "TJES",
+                       "processo":  "5013977-97.2023.8.08.0024",
+                       "peca":  "Manifestação",
+                       "assunto":  "Adicional de insalubridade (agentes biológicos)",
+                       "observacao":  "Solicitar documentos ao apoio (registros SEMUS/LCM a partir de 05/05/2018)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  87,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5059705-59.2026.8.08.0024",
+                       "peca":  "Impugnação cumprimento sent",
+                       "assunto":  "1/3 de férias sobre 45 dias (ação coletiva 0014383-53.2016)",
+                       "observacao":  "Solicitar ficha financeira e cálculo ao apoio",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  88,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5059786-08.2026.8.08.0024",
+                       "peca":  "Impugnação cumprimento sent",
+                       "assunto":  "1/3 de férias sobre 45 dias (ação coletiva 0014383-53.2016)",
+                       "observacao":  "Solicitar ficha financeira e cálculo ao apoio",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  89,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5059810-36.2026.8.08.0024",
+                       "peca":  "Impugnação cumprimento sent",
+                       "assunto":  "1/3 de férias sobre 45 dias (ação coletiva 0014383-53.2016)",
+                       "observacao":  "Solicitar ficha financeira e cálculo ao apoio",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  90,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5059984-45.2026.8.08.0024",
+                       "peca":  "Contestação",
+                       "assunto":  "Concessão de pensão por morte (IPAMV)",
+                       "observacao":  "Solicitar informações e documentos ao apoio / IPAMV",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  91,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5038542-23.2026.8.08.0024",
+                       "peca":  "Ciência expedição de RPV",
+                       "assunto":  "1/3 de férias sobre 45 dias (ação coletiva 0014383-53.2016)",
+                       "observacao":  "RPV nº 2361/2026 (16/12/2026) - Solicitar abertura do pagamento e juntar o ateste",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  92,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5035847-96.2026.8.08.0024",
+                       "peca":  "Recurso inominado",
+                       "assunto":  "Piso salarial nacional da enfermagem (técnico de enfermagem)",
+                       "observacao":  "Avaliar recurso (condenação residual de R$ 840,26)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  93,
+                       "prazo":  "03/02/2027",
+                       "prazoIso":  "2027-02-03",
+                       "juizo":  "TJES",
+                       "processo":  "5034248-25.2026.8.08.0024",
+                       "peca":  "Contrarrazões aos ED",
+                       "assunto":  "Adicional de insalubridade (farmacêutica)",
+                       "observacao":  "ED opostos pela parte autora",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  94,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5011539-93.2026.8.08.0024",
+                       "peca":  "Ciência de decisão",
+                       "assunto":  "1/3 de férias sobre 45 dias (ação coletiva 0014383-53.2016)",
+                       "observacao":  "Deferido destaque de 10% de honorários contratuais",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  95,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "0013237-11.2015.8.08.0024",
+                       "peca":  "Ciência de sentença / petição",
+                       "assunto":  "Cumprimento de sentença contra o IPAMV",
+                       "observacao":  "Sentença homologou cálculos (R$ 80.465,65); autora pede RPV/precatório",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  96,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5035897-25.2026.8.08.0024",
+                       "peca":  "Recurso inominado",
+                       "assunto":  "Abono de permanência",
+                       "observacao":  "Sentença homologada (avaliar recurso)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  97,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5033516-44.2026.8.08.0024",
+                       "peca":  "Ciência de sentença",
+                       "assunto":  "Impedimento em escala de plantão extra (Vigilância Sanitária)",
+                       "observacao":  "Extinção sem mérito por perda do objeto (reembolso de custas)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  98,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5000793-69.2026.8.08.0024",
+                       "peca":  "Apelação",
+                       "assunto":  "Licença para tratamento de saúde / perícia médica",
+                       "observacao":  "Sentença concedeu em parte a segurança (sujeita a reexame necessário)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  99,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5021984-10.2025.8.08.0024",
+                       "peca":  "Ciência de sentença",
+                       "assunto":  "1/3 de férias sobre 45 dias (ação coletiva 0014383-53.2016)",
+                       "observacao":  "Homologado R$ 5.198,02 + R$ 519,80 honorários (aguardar trânsito p/ RPV)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  100,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5041770-06.2026.8.08.0024",
+                       "peca":  "Ciência de réplica",
+                       "assunto":  "Nulidade de contrato temporário / FGTS (professora)",
+                       "observacao":  "Solicitar documentos ao apoio (fichas funcionais, financeiras, contratos e aditivos)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  101,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5059533-20.2026.8.08.0024",
+                       "peca":  "Impugnação cumprimento sent",
+                       "assunto":  "1/3 de férias sobre 45 dias (ação coletiva 0014383-53.2016)",
+                       "observacao":  "Solicitar ficha financeira e cálculo ao apoio",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  102,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0001048-81.2026.5.17.0002",
+                       "peca":  "Liquidação de sentença",
+                       "assunto":  "Responsabilidade subsidiária / multa de 40% do FGTS",
+                       "observacao":  "Prazo de 8 dias para liquidação após trânsito em julgado",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  103,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0001501-46.2026.5.17.0012",
+                       "peca":  "Ciência de sentença",
+                       "assunto":  "Rescisão indireta / responsabilidade subsidiária",
+                       "observacao":  "Pedidos julgados improcedentes em face do Município de Vitória",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  104,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5016719-27.2025.8.08.0024",
+                       "peca":  "Ciência de inclusão em pauta",
+                       "assunto":  "Nulidade de contrato temporário / FGTS (professora)",
+                       "observacao":  "Agravo interno em REXT incluído em pauta de julgamento",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  105,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJ 2°",
+                       "processo":  "0031250-53.2018.8.08.0024",
+                       "peca":  "Agravo em REsp",
+                       "assunto":  "Nulidade de demissão / reintegração e danos morais",
+                       "observacao":  "Decisão da Vice-Presidência inadmitiu o Recurso Especial",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   }
+               ],
+    "solicitacoes":  [
+                         {
+                             "assunto":  "1/3 de férias sobre 45 dias – magistério",
+                             "documentos":  "Pedido de cálculo e minuta de impugnação, se houver.",
+                             "apoio":  "Solicitar ao apoio Aline/Andreia com prazo de 10 a 20 dias para retorno."
+                         },
+                         {
+                             "assunto":  "Nulidade de contrato temporário (FGTS)",
+                             "documentos":  "Fichas funcionais, fichas financeiras, contratos.",
+                             "apoio":  "Solicitar ao apoio Aline/Andreia com prazo de 10 a 20 dias para retorno."
+                         },
+                         {
+                             "assunto":  "Anulação de concurso",
+                             "documentos":  "Editais, informação sobre classificação do candidato; indicar o objeto da exclusão.",
+                             "apoio":  "Solicitar ao apoio Aline/Andreia com prazo de 10 a 20 dias para retorno."
+                         },
+                         {
+                             "assunto":  "Candidato aprovado fora do número de vagas",
+                             "documentos":  "Editais, informação sobre classificação do candidato.",
+                             "apoio":  "Solicitar ao apoio Aline/Andreia com prazo de 10 a 20 dias para retorno."
+                         },
+                         {
+                             "assunto":  "Perícia: processos de grau de insalubridade",
+                             "documentos":  "",
+                             "apoio":  "Indicar ao apoio a especialidade: insalubridade ou médica. Indicar se a perícia é para quesitos, diligência ou laudo/manifestação técnica."
+                         },
+                         {
+                             "assunto":  "Despachos de RPV",
+                             "documentos":  "Solicitar abertura de processos pagamento e juntar o Ateste.",
+                             "apoio":  "“Atesto a regularidade da RPV expedida nos autos nº. Encaminho ao apoio da PGM/GAP para abertura de processo administrativo para pagamento no prazo de até 60 (sessenta) dias, contados da intimação do Município, ou seja, até o dia _/_/__. Breno Dias Blau Procurador do Município de Vitória Matrícula nº – OAB/ES ”"
+                         },
+                         {
+                             "assunto":  "Sessão de julgamento virtual",
+                             "documentos":  "",
+                             "apoio":  "Solicitar ao apoio que o processo seja acompanhado até o julgamento."
+                         }
+                     ]
+};
+
+    // =========================================================================
+    // 2. CARREGAMENTO DE DADOS (dados.json com fallback automático)
+    // =========================================================================
+    async function carregarDados() {
+      try {
+        const resp = await fetch("dados.json", { cache: "no-store" });
+        if (resp.ok) {
+          const json = await resp.json();
+          if (json && Array.isArray(json.prazos)) return json;
+        }
+      } catch (_) {
+        // fallback silencioso para D_EMBEDDED
+      }
+      return D_EMBEDDED;
+    }
+
+    // =========================================================================
+    // 3. SINCRONIZAÇÃO EM TEMPO REAL (Firestore + fallback localStorage)
+    // =========================================================================
+    let statusMap = {}; // { [docId]: { processo, feito, responsavel, rpv, updatedAt } }
+    let firestoreApi = null;
+    let useFirestore = false;
+
+    const syncPill = document.getElementById("syncPill");
+    const syncText = document.getElementById("syncText");
+    const configNotice = document.getElementById("configNotice");
+
+    document.getElementById("hideNotice").onclick = () => {
+      configNotice.style.display = "none";
+    };
+
+    function setSyncStatus(mode, text) {
+      syncPill.className = "sync-pill" + (mode === "live" ? " live" : mode === "err" ? " err" : "");
+      syncText.textContent = text;
+    }
+
+    function sanitizeDocId(proc) {
+      return String(proc || "sem-numero").replace(/[^a-zA-Z0-9_-]/g, "_");
+    }
+
+    function loadLocalStatus() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveLocalStatus(map) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("gap_painel_teste_sync") : null;
+    if (bc) {
+      bc.onmessage = (ev) => {
+        if (!useFirestore && ev.data && ev.data.type === "sync") {
+          statusMap = loadLocalStatus();
+          render();
+        }
+      };
+    }
+    window.addEventListener("storage", (ev) => {
+      if (!useFirestore && ev.key === LOCAL_STORAGE_KEY) {
+        statusMap = loadLocalStatus();
+        render();
+      }
+    });
+
+    async function initSync() {
+      const configured =
+        firebaseConfig &&
+        firebaseConfig.apiKey &&
+        firebaseConfig.projectId &&
+        !String(firebaseConfig.apiKey).includes("COLE_AQUI") &&
+        !String(firebaseConfig.projectId).includes("COLE_AQUI");
+
+      if (!configured) {
+        statusMap = loadLocalStatus();
+        setSyncStatus("local", "Modo local (localStorage)");
+        configNotice.style.display = "flex";
+        return;
+      }
+
+      try {
+        setSyncStatus("local", "Conectando ao Firebase...");
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+        const {
+          getFirestore,
+          collection,
+          doc,
+          setDoc,
+          onSnapshot,
+          serverTimestamp
+        } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        firestoreApi = { db, collection, doc, setDoc, serverTimestamp };
+        useFirestore = true;
+
+        onSnapshot(
+          collection(db, FIRESTORE_COLLECTION),
+          (snap) => {
+            const next = {};
+            snap.forEach((d) => {
+              next[d.id] = d.data();
+            });
+            statusMap = next;
+            saveLocalStatus(next);
+            setSyncStatus("live", "Tempo real (Firestore)");
+            render();
+          },
+          (err) => {
+            console.error("Erro Firestore onSnapshot:", err);
+            setSyncStatus("err", "Erro Firestore · usando local");
+            statusMap = loadLocalStatus();
+            render();
+          }
+        );
+      } catch (err) {
+        console.error("Falha ao inicializar Firebase:", err);
+        useFirestore = false;
+        statusMap = loadLocalStatus();
+        setSyncStatus("err", "Offline · modo local");
+        configNotice.style.display = "flex";
+      }
+    }
+
+    async function persistProcessState(p, patch) {
+      const id = sanitizeDocId(p.processo);
+      const current = getEffectiveState(p);
+      const nextDoc = {
+        processo: p.processo,
+        feito: patch.feito !== undefined ? patch.feito : current.feito,
+        responsavel: patch.responsavel !== undefined ? patch.responsavel : current.responsavel,
+        rpv: patch.rpv !== undefined ? patch.rpv : current.rpv,
+        updatedAtClient: new Date().toISOString()
+      };
+
+      statusMap[id] = nextDoc;
+      saveLocalStatus(statusMap);
+      if (bc && !useFirestore) bc.postMessage({ type: "sync" });
+      render();
+
+      if (useFirestore && firestoreApi) {
+        try {
+          const ref = firestoreApi.doc(firestoreApi.db, FIRESTORE_COLLECTION, id);
+          await firestoreApi.setDoc(
+            ref,
+            { ...nextDoc, updatedAt: firestoreApi.serverTimestamp() },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error("Erro ao salvar no Firestore:", err);
+          setSyncStatus("err", "Falha ao sincronizar");
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. REGRAS DE NEGÓCIO, URGÊNCIA E DETECÇÕES
+    // =========================================================================
+    const NIV = {
+      venc: { t: "Vencido", c: "var(--venc)" },
+      red: { t: "Até 3 dias", c: "var(--red)" },
+      ora: { t: "4 a 5 dias", c: "var(--ora)" },
+      yel: { t: "6 a 10 dias", c: "var(--yel)" },
+      blu: { t: "11 a 40 dias", c: "var(--blu)" },
+      grn: { t: "Mais de 40 dias", c: "var(--grn)" },
+      sem: { t: "Sem prazo", c: "var(--gry)" },
+      conc: { t: "Feito", c: "#bfc5cf" }
+    };
+
+    const TEMAS = [
+      { re: /f[ée]rias/i, a: /f[ée]rias/i },
+      { re: /contrat\w* tempor|nulidade de contrato|designa[çc][ãa]o tempor/i, a: /contrato tempor/i },
+      { re: /fora do n[úu]mero de vagas/i, a: /fora do n[úu]mero/i },
+      { re: /concurso|heteroidentifica|guarda municipal/i, a: /anula[çc][ãa]o de concurso/i },
+      { re: /insalubridade|per[íi]cia|quesitos|laudo/i, a: /per[íi]cia/i },
+      { re: /\bRPV\b|ateste|processos? de pagamento|precat/i, a: /RPV/i },
+      { re: /sess[ãa]o virtual|sess[ãa]o de julgamento/i, a: /sess[ãa]o de julgamento/i }
+    ];
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    function dt(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function dias(iso) {
+      return Math.round((dt(iso) - hoje) / 86400000);
+    }
+    function br(d) {
+      return d.toLocaleDateString("pt-BR");
+    }
+
+    function isAudiencia(p) {
+      const txt = [p.peca, p.assunto, p.observacao].join(" ");
+      return /\bAIJ\b|audi[êe]ncia|\bUNA\b|concilia[çc][ãa]o|instru[çc][ãa]o/i.test(txt);
+    }
+
+    function hasRpvKeyword(p) {
+      const txt = [p.peca, p.observacao].join(" ");
+      return /\bRPV\b/i.test(txt);
+    }
+
+    function defaultResponsavel(p) {
+      const ap = (p.apoio || "").toLowerCase();
+      if (ap.includes("raquel")) return "Com Raquel";
+      if (ap.includes("andreia") || ap.includes("andréia")) return "Andréia";
+      if (ap.includes("aline")) return "Aline";
+      return "";
+    }
+
+    function getEffectiveState(p) {
+      const saved = statusMap[sanitizeDocId(p.processo)];
+      const autoRpv = hasRpvKeyword(p);
+      return {
+        feito: saved && typeof saved.feito === "boolean" ? saved.feito : !!p.concluido,
+        responsavel: saved && typeof saved.responsavel === "string" ? saved.responsavel : defaultResponsavel(p),
+        rpv: saved && typeof saved.rpv === "boolean" ? saved.rpv : autoRpv,
+        autoRpv
+      };
+    }
+
+    function nivel(p, feito) {
+      if (feito) return "conc";
+      if (!p.prazoIso) return "sem";
+      const d = dias(p.prazoIso);
+      if (d < 0) return "venc";
+      if (d <= 3) return "red";
+      if (d <= 5) return "ora";
+      if (d <= 10) return "yel";
+      if (d <= 40) return "blu";
+      return "grn";
+    }
+
+    function el(tag, attrs, ...kids) {
+      const e = document.createElement(tag);
+      for (const k in attrs || {}) {
+        if (k === "style") e.style.cssText = attrs[k];
+        else if (k.startsWith("on")) e[k] = attrs[k];
+        else if (attrs[k] !== undefined && attrs[k] !== null) e.setAttribute(k, attrs[k]);
+      }
+      for (const k of kids) {
+        if (k == null) continue;
+        e.append(k.nodeType ? k : document.createTextNode(String(k)));
+      }
+      return e;
+    }
+
+    // =========================================================================
+    // 5. ESTADO DA INTERFACE & RENDERIZAÇÃO
+    // =========================================================================
+    let D = null;
+    let filtroRapido = "pendentes"; // 'todos' | 'pendentes' | 'feitos' | 'audiencias' | 'rpvs' | 'Com Raquel' | 'Andréia' | 'Aline' | 'solic'
+    let filtroNiv = null;
+    let busca = "";
+    const abertos = new Set();
+
+    function preparaDados(dados) {
+      D = dados;
+      const [ano, mes, dia] = (D.geradoEm || "").split(" ")[0]?.split("-") || [];
+      const hora = (D.geradoEm || "").split(" ")[1] || "";
+      const dataBr = ano ? `${dia}/${mes}/${ano}` : "-";
+      document.getElementById("sub").textContent =
+        `Dados da planilha de ${dataBr}${hora ? " às " + hora : ""} · aberto em ${br(hoje)}`;
+
+      D.prazos.forEach((p) => {
+        p.d = p.prazoIso ? dias(p.prazoIso) : null;
+        p.aud = isAudiencia(p);
+        const txt = [p.assunto, p.peca, p.observacao].join(" ");
+        const out = [];
+        for (const t of TEMAS) {
+          if (t.re.test(txt)) {
+            const s = (D.solicitacoes || []).find((x) => t.a.test(x.assunto));
+            if (s && !out.includes(s)) out.push(s);
+          }
+        }
+        p.temas = out;
+      });
+    }
+
+    function computeStats() {
+      const items = D.prazos.map((p) => {
+        const st = getEffectiveState(p);
+        const niv = nivel(p, st.feito);
+        return { p, st, niv };
+      });
+
+      const total = items.length;
+      const feitos = items.filter((x) => x.st.feito).length;
+      const pendentes = total - feitos;
+      const audiencias = items.filter((x) => x.p.aud).length;
+      const rpvs = items.filter((x) => x.st.rpv).length;
+      const comRaquel = items.filter((x) => x.st.responsavel === "Com Raquel").length;
+      const andreia = items.filter((x) => x.st.responsavel === "Andréia").length;
+      const aline = items.filter((x) => x.st.responsavel === "Aline").length;
+
+      return { items, total, pendentes, feitos, audiencias, rpvs, comRaquel, andreia, aline };
+    }
+
+    function renderSummary(stats) {
+      const g = document.getElementById("summaryGrid");
+      g.innerHTML = "";
+      const cards = [
+        { id: "todos", val: stats.total, label: "Total de processos", c: "var(--navy)" },
+        { id: "pendentes", val: stats.pendentes, label: "Pendentes", c: "var(--ora)" },
+        { id: "feitos", val: stats.feitos, label: "Feitos", c: "var(--grn)" },
+        { id: "audiencias", val: stats.audiencias, label: "Audiências", c: "var(--blu)" },
+        { id: "rpvs", val: stats.rpvs, label: "RPVs", c: "var(--rpv)" },
+        { id: "Com Raquel", val: stats.comRaquel, label: "Com Raquel", c: "var(--raq)" },
+        { id: "Andréia", val: stats.andreia, label: "Andréia", c: "var(--and)" },
+        { id: "Aline", val: stats.aline, label: "Aline", c: "var(--ali)" }
+      ];
+      for (const c of cards) {
+        g.append(
+          el(
+            "div",
+            {
+              class: "scard" + (filtroRapido === c.id ? " on" : ""),
+              style: `--c:${c.c}`,
+              onclick: () => {
+                filtroRapido = c.id;
+                filtroNiv = null;
+                render();
+              }
+            },
+            el("b", null, c.val),
+            el("span", null, c.label)
+          )
+        );
+      }
+    }
+
+    function renderUrgStrip(stats) {
+      const u = document.getElementById("urgStrip");
+      u.innerHTML = "";
+      for (const n of ["venc", "red", "ora", "yel", "blu", "grn", "sem"]) {
+        const count = stats.items.filter((x) => x.niv === n).length;
+        u.append(
+          el(
+            "button",
+            {
+              type: "button",
+              class: "urg-chip" + (filtroNiv === n ? " on" : ""),
+              style: `--c:${NIV[n].c}`,
+              onclick: () => {
+                filtroNiv = filtroNiv === n ? null : n;
+                if (filtroRapido === "feitos" || filtroRapido === "solic") filtroRapido = "pendentes";
+                render();
+              }
+            },
+            el("i", null),
+            el("span", null, NIV[n].t),
+            el("b", null, count)
+          )
+        );
+      }
+    }
+
+    function renderPills(stats) {
+      const f = document.getElementById("pillFilters");
+      f.innerHTML = "";
+      const defs = [
+        ["todos", "Todos", stats.total],
+        ["pendentes", "Pendentes", stats.pendentes],
+        ["feitos", "Feitos", stats.feitos],
+        ["audiencias", "Audiências", stats.audiencias],
+        ["rpvs", "RPVs", stats.rpvs],
+        ["Com Raquel", "Com Raquel", stats.comRaquel],
+        ["Andréia", "Andréia", stats.andreia],
+        ["Aline", "Aline", stats.aline],
+        ["solic", "Solicitações ao apoio", (D.solicitacoes || []).length]
+      ];
+      for (const [id, label, cnt] of defs) {
+        f.append(
+          el(
+            "button",
+            {
+              type: "button",
+              class: "pill" + (filtroRapido === id ? " on" : ""),
+              onclick: () => {
+                filtroRapido = id;
+                if (id === "feitos" || id === "solic") filtroNiv = null;
+                render();
+              }
+            },
+            label,
+            el("span", { class: "cnt" }, cnt)
+          )
+        );
+      }
+    }
+
+    function buildDetailContent(p) {
+      const wrap = el("div");
+      const corpo = el("div");
+      let activeTab = "apoio";
+
+      const bt = (id, tx) =>
+        el(
+          "button",
+          {
+            type: "button",
+            class: id === activeTab ? "on" : "",
+            onclick: (e) => {
+              e.stopPropagation();
+              activeTab = id;
+              [...e.target.parentNode.children].forEach((b) => b.classList.remove("on"));
+              e.target.classList.add("on");
+              mostra(id);
+            }
+          },
+          tx
+        );
+
+      wrap.append(el("div", { class: "dtabs" }, bt("apoio", "Documentos ao apoio"), bt("info", "Informações do processo")), corpo);
+
+      function mostra(id) {
+        corpo.innerHTML = "";
+        if (id === "info") {
+          corpo.append(
+            el("div", { class: "box" }, el("h4", null, "Peça / evento"), p.peca || "-"),
+            el("div", { class: "box" }, el("h4", null, "Assunto"), p.assunto || "-"),
+            el("div", { class: "box" }, el("h4", null, "Observação"), p.observacao || "-"),
+            el("div", { class: "box" }, el("h4", null, "Apoio (planilha)"), p.apoio || "-")
+          );
+          return;
+        }
+        if (!p.temas.length) {
+          corpo.append(
+            el(
+              "div",
+              { class: "box" },
+              el("h4", null, "Sem tema correspondente na aba SOLICITAÇÕES"),
+              "Conferir com o procurador quais documentos pedir ao apoio."
+            )
+          );
+        }
+        for (const s of p.temas) {
+          corpo.append(
+            el(
+              "div",
+              { class: "box" },
+              el("h4", null, "Tema: " + s.assunto),
+              el("div", null, el("b", null, "Documentos: "), s.documentos || "-"),
+              el("div", { class: "mu", style: "margin-top:4px" }, s.apoio || "")
+            )
+          );
+        }
+        if (p.prazoIso && !getEffectiveState(p).feito) {
+          const fatal = dt(p.prazoIso);
+          const ideal = new Date(fatal);
+          ideal.setDate(ideal.getDate() - 20);
+          const limite = new Date(fatal);
+          limite.setDate(limite.getDate() - 10);
+          const dIdeal = Math.round((ideal - hoje) / 86400000);
+          const dLim = Math.round((limite - hoje) / 86400000);
+          let cls = "box ok";
+          let msg;
+          if (p.d < 0) {
+            cls = "box alert";
+            msg = `Prazo fatal já passou (${br(fatal)}).`;
+          } else if (dLim < 0) {
+            cls = "box alert";
+            msg = `Atenção: faltam ${p.d} dia(s) para o prazo fatal. O apoio pede de 10 a 20 dias; pedir HOJE e avisar o procurador.`;
+          } else if (dIdeal < 0) {
+            cls = "box alert";
+            msg = `Pedir ao apoio HOJE. Último dia para o apoio ter pelo menos 10 dias: ${br(limite)}.`;
+          } else {
+            msg = `Pedir ao apoio até ${br(ideal)} (20 dias antes) — no máximo até ${br(limite)} (10 dias antes).`;
+          }
+          corpo.append(el("div", { class: cls }, el("h4", null, `Contagem para o apoio · prazo fatal ${br(fatal)}`), msg));
+        }
+      }
+
+      mostra("apoio");
+      return wrap;
+    }
+
+    function buildActionControls(p, st) {
+      const stop = (e) => e.stopPropagation();
+
+      const btnFeito = el(
+        "button",
+        {
+          type: "button",
+          class: "chk-chip feito" + (st.feito ? " on" : ""),
+          onclick: (e) => {
+            stop(e);
+            persistProcessState(p, { feito: !st.feito });
+          }
+        },
+        el("span", { class: "box-ic" }, st.feito ? "✓" : ""),
+        "Feito"
+      );
+
+      const rpvClass = "chk-chip rpv" + (st.rpv ? " on" : st.autoRpv ? " pre" : "");
+      const btnRpv = el(
+        "button",
+        {
+          type: "button",
+          class: rpvClass,
+          title: st.autoRpv ? "RPV detectado na peça/observação" : "Marcar como RPV",
+          onclick: (e) => {
+            stop(e);
+            persistProcessState(p, { rpv: !st.rpv });
+          }
+        },
+        el("span", { class: "box-ic" }, st.rpv ? "✓" : ""),
+        st.autoRpv && !st.rpv ? "RPV?" : "RPV"
+      );
+
+      const respBtns = ["Andréia", "Aline", "Com Raquel"].map((nome) =>
+        el(
+          "button",
+          {
+            type: "button",
+            class: "resp-chip" + (st.responsavel === nome ? " on" : ""),
+            "data-r": nome,
+            onclick: (e) => {
+              stop(e);
+              const nextResp = st.responsavel === nome ? "" : nome;
+              persistProcessState(p, { responsavel: nextResp });
+            }
+          },
+          nome
+        )
+      );
+
+      return el(
+        "div",
+        { class: "act-group", onclick: stop },
+        el("div", { class: "act-top" }, btnFeito, btnRpv),
+        el("div", { class: "resp-row" }, ...respBtns)
+      );
+    }
+
+    function buildCopyButton(proc) {
+      return el(
+        "button",
+        {
+          type: "button",
+          class: "copy-btn",
+          title: "Copiar número do processo",
+          onclick: (e) => {
+            e.stopPropagation();
+            navigator.clipboard?.writeText(proc);
+            const btn = e.currentTarget;
+            btn.textContent = "ok!";
+            setTimeout(() => (btn.textContent = "copiar"), 1100);
+          }
+        },
+        "copiar"
+      );
+    }
+
+    function render() {
+      if (!D) return;
+      const stats = computeStats();
+      renderSummary(stats);
+      renderUrgStrip(stats);
+      renderPills(stats);
+
+      const view = document.getElementById("view");
+      view.innerHTML = "";
+      const q = busca.trim().toLowerCase();
+
+      if (filtroRapido === "solic") {
+        const tb = el("tbody");
+        for (const s of D.solicitacoes || []) {
+          if (q && ![s.assunto, s.documentos, s.apoio].join(" ").toLowerCase().includes(q)) continue;
+          tb.append(
+            el(
+              "tr",
+              null,
+              el("td", null, el("b", null, s.assunto)),
+              el("td", null, s.documentos || "-"),
+              el("td", null, s.apoio || "-")
+            )
+          );
+        }
+        view.append(
+          el(
+            "div",
+            { class: "table-wrap" },
+            el(
+              "table",
+              null,
+              el("thead", null, el("tr", null, el("th", null, "Assunto"), el("th", null, "Documentos"), el("th", null, "Apoio"))),
+              tb
+            )
+          )
+        );
+        return;
+      }
+
+      const ordem = { venc: 0, red: 1, ora: 2, yel: 3, blu: 4, grn: 5, sem: 6, conc: 7 };
+      let lista = stats.items.filter(({ p, st, niv }) => {
+        if (q) {
+          const hay = [p.processo, p.assunto, p.peca, p.juizo, p.observacao, p.apoio, st.responsavel]
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (filtroNiv && niv !== filtroNiv) return false;
+
+        switch (filtroRapido) {
+          case "pendentes":
+            return !st.feito;
+          case "feitos":
+            return st.feito;
+          case "audiencias":
+            return p.aud;
+          case "rpvs":
+            return st.rpv;
+          case "Com Raquel":
+          case "Andréia":
+          case "Aline":
+            return st.responsavel === filtroRapido;
+          case "todos":
+          default:
+            return true;
+        }
+      });
+
+      lista.sort((a, b) => ordem[a.niv] - ordem[b.niv] || (a.p.d ?? 9999) - (b.p.d ?? 9999));
+
+      if (!lista.length) {
+        view.append(el("div", { class: "box" }, "Nenhum processo encontrado neste filtro."));
+        return;
+      }
+
+      // Desktop table
+      const tb = el("tbody");
+      const mList = el("div", { class: "mobile-list" });
+
+      for (const { p, st, niv } of lista) {
+        const n = NIV[niv];
+        const falta =
+          p.d == null
+            ? ""
+            : p.d < 0
+            ? `${-p.d} dia(s) atrás`
+            : p.d === 0
+            ? "hoje"
+            : `em ${p.d} dia(s)`;
+
+        const makeTagsInline = () => {
+          const box = el("div", { class: "tags-inline" });
+          if (p.aud) box.append(el("span", { class: "tag-mini aud" }, "Audiência"));
+          if (st.autoRpv) box.append(el("span", { class: "tag-mini rpv-auto" }, "RPV na planilha"));
+          return box;
+        };
+
+        const tr = el(
+          "tr",
+          {
+            class: "row" + (st.feito ? " is-feito" : ""),
+            style: `--c:${n.c}`,
+            onclick: () => {
+              if (abertos.has(p.processo)) abertos.delete(p.processo);
+              else abertos.add(p.processo);
+              render();
+            }
+          },
+          el("td", null, el("span", { class: "badge", style: `--c:${n.c}` }, n.t), el("div", { class: "mu", style: "margin-top:3px" }, falta)),
+          el("td", null, el("b", null, p.prazo || "-"), el("div", { class: "mu" }, p.juizo || "-")),
+          el(
+            "td",
+            null,
+            el("div", { class: "proc-wrap" }, el("span", { class: "proc-num" }, p.processo), buildCopyButton(p.processo)),
+            makeTagsInline()
+          ),
+          el("td", { class: "peca-txt" }, p.peca || "-"),
+          el("td", { class: "hide-m" }, p.assunto || "-"),
+          el("td", { class: "hide-m" }, p.observacao || ""),
+          el("td", { class: "actions-cell" }, buildActionControls(p, st))
+        );
+        tb.append(tr);
+
+        if (abertos.has(p.processo)) {
+          tb.append(el("tr", { class: "det" }, el("td", { colspan: 7 }, buildDetailContent(p))));
+        }
+
+        // Mobile card
+        const mCard = el(
+          "div",
+          {
+            class: "mcard" + (st.feito ? " is-feito" : ""),
+            style: `--c:${n.c}`,
+            onclick: () => {
+              if (abertos.has(p.processo)) abertos.delete(p.processo);
+              else abertos.add(p.processo);
+              render();
+            }
+          },
+          el(
+            "div",
+            { class: "mcard-top" },
+            el(
+              "div",
+              null,
+              el("span", { class: "badge", style: `--c:${n.c}` }, n.t),
+              el("span", { class: "mu", style: "margin-left:6px" }, `${p.prazo || "-"} · ${falta}`)
+            ),
+            el("span", { class: "mu" }, p.juizo || "-")
+          ),
+          el(
+            "div",
+            { class: "mcard-body" },
+            el("div", { class: "proc-wrap", style: "margin-bottom:4px" }, el("span", { class: "proc-num" }, p.processo), buildCopyButton(p.processo)),
+            makeTagsInline(),
+            el("div", { class: "peca-txt", style: "margin-top:6px;font-weight:600" }, p.peca || "-"),
+            p.assunto ? el("div", { class: "mu", style: "margin-top:3px" }, p.assunto) : null,
+            p.observacao ? el("div", { class: "mu", style: "margin-top:3px" }, "Obs: " + p.observacao) : null
+          ),
+          buildActionControls(p, st)
+        );
+        if (abertos.has(p.processo)) {
+          mCard.append(el("div", { class: "mcard-det", onclick: (e) => e.stopPropagation() }, buildDetailContent(p)));
+        }
+        mList.append(mCard);
+      }
+
+      view.append(
+        el(
+          "div",
+          { class: "table-wrap" },
+          el(
+            "table",
+            null,
+            el(
+              "thead",
+              null,
+              el(
+                "tr",
+                null,
+                el("th", null, "Situação"),
+                el("th", null, "Prazo / Juízo"),
+                el("th", null, "Processo"),
+                el("th", null, "Peça / Evento"),
+                el("th", { class: "hide-m" }, "Assunto"),
+                el("th", { class: "hide-m" }, "Observação"),
+                el("th", null, "Controles (tempo real)")
+              )
+            ),
+            tb
+          )
+        ),
+        mList
+      );
+    }
+
+    document.getElementById("q").addEventListener("input", (e) => {
+      busca = e.target.value;
+      render();
+    });
+
+    (async function boot() {
+      const dados = await carregarDados();
+      preparaDados(dados);
+      await initSync();
+      render();
+    })();
+  </script>
+</body>
+</html>
