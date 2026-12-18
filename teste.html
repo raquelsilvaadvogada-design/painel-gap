@@ -528,6 +528,78 @@
     .mcard-body { font-size: 13px; margin-bottom: 10px; }
     .mcard-det { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--bd); }
 
+    /* Botão + Agenda e Calendário de Audiências */
+    .agenda-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+    .agenda-btn:hover {
+      background: #dbeafe;
+      border-color: #60a5fa;
+    }
+
+    .cal-wrap { display: flex; flex-direction: column; gap: 16px; }
+    .cal-month-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid var(--bd);
+      text-transform: capitalize;
+    }
+    .cal-list { display: flex; flex-direction: column; gap: 8px; }
+    .cal-card {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-left: 6px solid var(--c, var(--blu));
+      border-radius: 10px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cal-card.next7 {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+    .cal-card.is-feito { opacity: 0.56; }
+    .cal-main { flex: 1; min-width: 240px; }
+    .cal-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .cal-date { font-weight: 700; color: var(--navy); font-size: 13.5px; }
+    .cal-time {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .cal-next7-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+    .cal-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
     footer {
       color: var(--mu);
       font-size: 11.5px;
@@ -2537,6 +2609,7 @@
         ["pendentes", "Pendentes", stats.pendentes],
         ["feitos", "Feitos", stats.feitos],
         ["audiencias", "Audiências", stats.audiencias],
+        ["calendario", "Calendário de Audiências", stats.audiencias],
         ["rpvs", "RPVs", stats.rpvs],
         ["Com Raquel", "Com Raquel", stats.comRaquel],
         ["Andréia", "Andréia", stats.andreia],
@@ -2649,6 +2722,94 @@
       return wrap;
     }
 
+    function extractAudienciaDateTime(p) {
+      let dateIso = p.prazoIso || "";
+      const txt = [p.peca, p.observacao].join(" ");
+      if (!dateIso) {
+        const mDate = txt.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+        if (mDate) dateIso = `${mDate[3]}-${mDate[2]}-${mDate[1]}`;
+      }
+      if (!dateIso) {
+        const y = hoje.getFullYear();
+        const m = String(hoje.getMonth() + 1).padStart(2, "0");
+        const d = String(hoje.getDate()).padStart(2, "0");
+        dateIso = `${y}-${m}-${d}`;
+      }
+
+      let hour = 9;
+      let min = 0;
+      let hasExplicitTime = false;
+      const mTime = txt.match(/\b(\d{1,2})\s*(?::|h)\s*(\d{2})?\s*h?\b/i);
+      if (mTime) {
+        const h = parseInt(mTime[1], 10);
+        const mn = mTime[2] ? parseInt(mTime[2], 10) : 0;
+        if (h >= 0 && h <= 23 && mn >= 0 && mn <= 59) {
+          hour = h;
+          min = mn;
+          hasExplicitTime = true;
+        }
+      }
+      const timeLabel = hasExplicitTime
+        ? `${String(hour).padStart(2, "0")}:${String(min).padStart(2, "0")}`
+        : "09:00 (padrão)";
+      return { dateIso, hour, min, timeLabel, hasExplicitTime };
+    }
+
+    function buildGoogleCalendarUrl(p) {
+      const { dateIso, hour, min } = extractAudienciaDateTime(p);
+      const [y, m, d] = dateIso.split("-").map(Number);
+      const start = new Date(y, m - 1, d, hour, min, 0);
+      const end = new Date(start.getTime() + 60 * 60 * 1000);
+      const fmt = (dtObj) =>
+        dtObj.getFullYear() +
+        String(dtObj.getMonth() + 1).padStart(2, "0") +
+        String(dtObj.getDate()).padStart(2, "0") +
+        "T" +
+        String(dtObj.getHours()).padStart(2, "0") +
+        String(dtObj.getMinutes()).padStart(2, "0") +
+        "00";
+
+      const pecaTxt = p.peca || "";
+      let tipo = "Audiência";
+      if (/\bAIJ\b/i.test(pecaTxt)) tipo = "AIJ";
+      else if (/\bUNA\b/i.test(pecaTxt)) tipo = "Audiência UNA";
+      else if (/concilia[çc][ãa]o/i.test(pecaTxt)) tipo = "Audiência de Conciliação";
+      else if (/instru[çc][ãa]o/i.test(pecaTxt)) tipo = "Audiência de Instrução";
+
+      const titulo = `${tipo} - ${p.processo}`;
+      const detalhes = [
+        `Processo: ${p.processo}`,
+        `Juízo: ${p.juizo || "-"}`,
+        `Peça/Evento: ${p.peca || "-"}`,
+        `Assunto: ${p.assunto || "-"}`,
+        p.observacao ? `Observação: ${p.observacao}` : ""
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      return (
+        "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+        `&text=${encodeURIComponent(titulo)}` +
+        `&dates=${fmt(start)}/${fmt(end)}` +
+        `&details=${encodeURIComponent(detalhes)}`
+      );
+    }
+
+    function buildAgendaButton(p) {
+      return el(
+        "a",
+        {
+          class: "agenda-btn",
+          href: buildGoogleCalendarUrl(p),
+          target: "_blank",
+          rel: "noopener noreferrer",
+          title: "Adicionar audiência no Google Agenda",
+          onclick: (e) => e.stopPropagation()
+        },
+        "+ Agenda"
+      );
+    }
+
     function buildActionControls(p, st) {
       const stop = (e) => e.stopPropagation();
 
@@ -2699,10 +2860,13 @@
         )
       );
 
+      const actTopKids = [btnFeito, btnRpv];
+      if (p.aud) actTopKids.push(buildAgendaButton(p));
+
       return el(
         "div",
         { class: "act-group", onclick: stop },
-        el("div", { class: "act-top" }, btnFeito, btnRpv),
+        el("div", { class: "act-top" }, ...actTopKids),
         el("div", { class: "resp-row" }, ...respBtns)
       );
     }
@@ -2736,6 +2900,78 @@
       const view = document.getElementById("view");
       view.innerHTML = "";
       const q = busca.trim().toLowerCase();
+
+      if (filtroRapido === "calendario") {
+        const auds = stats.items
+          .filter(({ p, st }) => {
+            if (!p.aud) return false;
+            if (!q) return true;
+            return [p.processo, p.assunto, p.peca, p.juizo, p.observacao, st.responsavel]
+              .join(" ")
+              .toLowerCase()
+              .includes(q);
+          })
+          .map((item) => ({ ...item, cal: extractAudienciaDateTime(item.p) }))
+          .sort((a, b) => a.cal.dateIso.localeCompare(b.cal.dateIso) || a.cal.hour - b.cal.hour || a.cal.min - b.cal.min);
+
+        if (!auds.length) {
+          view.append(el("div", { class: "box" }, "Nenhuma audiência encontrada."));
+          return;
+        }
+
+        const groups = new Map();
+        const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+        for (const item of auds) {
+          const [y, m] = item.cal.dateIso.split("-").map(Number);
+          const key = y && m ? `${meses[m - 1]} de ${y}` : "Sem data";
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(item);
+        }
+
+        const wrap = el("div", { class: "cal-wrap" });
+        for (const [mesLabel, items] of groups.entries()) {
+          const listEl = el("div", { class: "cal-list" });
+          for (const { p, st, niv, cal } of items) {
+            const isNext7 = p.d != null && p.d >= 0 && p.d <= 7 && !st.feito;
+            const n = NIV[niv];
+            const dateBr = cal.dateIso.split("-").reverse().join("/");
+            const btnFeitoCal = el(
+              "button",
+              {
+                type: "button",
+                class: "chk-chip feito" + (st.feito ? " on" : ""),
+                onclick: () => persistProcessState(p, { feito: !st.feito })
+              },
+              el("span", { class: "box-ic" }, st.feito ? "✓" : ""),
+              "Feito"
+            );
+            listEl.append(
+              el(
+                "div",
+                { class: "cal-card" + (isNext7 ? " next7" : "") + (st.feito ? " is-feito" : ""), style: `--c:${n.c}` },
+                el(
+                  "div",
+                  { class: "cal-main" },
+                  el(
+                    "div",
+                    { class: "cal-top" },
+                    el("span", { class: "cal-date" }, dateBr),
+                    el("span", { class: "cal-time" }, cal.timeLabel),
+                    isNext7 ? el("span", { class: "cal-next7-tag" }, p.d === 0 ? "Hoje!" : `Próximos 7 dias (${p.d}d)`) : null,
+                    el("span", { class: "mu" }, p.juizo || "-")
+                  ),
+                  el("div", null, el("span", { class: "proc-num" }, p.processo), " · ", el("b", null, p.peca || "-")),
+                  p.assunto ? el("div", { class: "mu", style: "margin-top:2px" }, p.assunto) : null
+                ),
+                el("div", { class: "cal-actions" }, btnFeitoCal, buildAgendaButton(p))
+              )
+            );
+          }
+          wrap.append(el("div", null, el("h3", { class: "cal-month-title" }, mesLabel), listEl));
+        }
+        view.append(wrap);
+        return;
+      }
 
       if (filtroRapido === "solic") {
         const tb = el("tbody");
@@ -2913,7 +3149,7 @@
                 el("th", null, "Peça / Evento"),
                 el("th", { class: "hide-m" }, "Assunto"),
                 el("th", { class: "hide-m" }, "Observação"),
-                el("th", null, "Controles (tempo real)")
+                el("th", null, "CONTROLES / AÇÕES")
               )
             ),
             tb
