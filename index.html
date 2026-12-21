@@ -2739,7 +2739,7 @@
         conferido_em: patch.conferido_em !== undefined ? patch.conferido_em : (prev.conferido_em || null),
         updatedAtClient: new Date().toISOString()
       };
-      for (const k of ["prazo_editado", "peca_editada", "assunto_editado", "observacao_editada", "editado_em", "editado_por", "excluido", "excluido_em"]) {
+      for (const k of ["prazo_editado", "peca_editada", "assunto_editado", "observacao_editada", "editado_em", "editado_por", "excluido", "excluido_em", "solicitar_subsidios", "apoio_solicitado", "transferido_apoio_em"]) {
         if (patch[k] !== undefined) nextDoc[k] = patch[k];
       }
 
@@ -2841,6 +2841,8 @@
         assunto_editado: saved && saved.assunto_editado !== undefined ? saved.assunto_editado : null,
         observacao_editada: saved && saved.observacao_editada !== undefined ? saved.observacao_editada : null,
         editado_em: saved && saved.editado_em ? saved.editado_em : null,
+        solicitar_subsidios: Boolean(saved && saved.solicitar_subsidios === true),
+        apoio_solicitado: Boolean(saved && saved.apoio_solicitado === true),
         autoRpv
       };
     }
@@ -2929,13 +2931,14 @@
       const feitos = items.filter((x) => x.st.feito).length;
       const pendentes = total - feitos;
       const novos = items.filter((x) => !x.st.conferido).length;
+      const solicitarSubsidios = items.filter((x) => x.st.solicitar_subsidios).length;
       const audiencias = items.filter((x) => x.p.aud).length;
       const rpvs = items.filter((x) => x.st.rpv).length;
       const comRaquel = items.filter((x) => x.st.responsavel === "Com Raquel").length;
       const andreia = items.filter((x) => x.st.responsavel === "Andréia").length;
       const aline = items.filter((x) => x.st.responsavel === "Aline").length;
 
-      return { items, total, pendentes, feitos, novos, audiencias, rpvs, comRaquel, andreia, aline };
+      return { items, total, pendentes, feitos, novos, solicitarSubsidios, audiencias, rpvs, comRaquel, andreia, aline };
     }
 
     function renderSummary(stats) {
@@ -3004,6 +3007,7 @@
         ["todos", "Todos", stats.total],
         ["pendentes", "Pendentes", stats.pendentes],
         ["novos", "Apenas Novos / Conferir", stats.novos],
+        ["subsidios", "Solicitar subsídios", stats.solicitarSubsidios],
         ["feitos", "Feitos", stats.feitos],
         ["audiencias", "Audiências", stats.audiencias],
         ["calendario", "Calendário de Audiências", stats.audiencias],
@@ -3302,6 +3306,29 @@
           )
         );
       }
+      actTopKids.push(
+        el(
+          "button",
+          {
+            type: "button",
+            class: "btn-mini-act" + (st.solicitar_subsidios ? " ok-conf" : ""),
+            title: st.solicitar_subsidios ? "Marcar subsídios como pedidos e tirar da aba" : "Transferir para a aba Solicitar subsídios",
+            onclick: (e) => {
+              stop(e);
+              if (st.solicitar_subsidios) {
+                persistProcessState(p, { solicitar_subsidios: false, apoio_solicitado: true });
+              } else {
+                persistProcessState(p, {
+                  solicitar_subsidios: true,
+                  apoio_solicitado: false,
+                  transferido_apoio_em: new Date().toISOString()
+                });
+              }
+            }
+          },
+          st.solicitar_subsidios ? "✓ Subsídios pedidos" : "→ Solicitar subsídios"
+        )
+      );
       if (p.aud) actTopKids.push(buildAgendaButton(p));
       actTopKids.push(btnObs);
       actTopKids.push(
@@ -3630,6 +3657,8 @@
             return !st.feito;
           case "novos":
             return !st.conferido;
+          case "subsidios":
+            return st.solicitar_subsidios;
           case "feitos":
             return st.feito;
           case "audiencias":
