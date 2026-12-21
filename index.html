@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Painel de Prazos – GAP / PGM Vitória</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -652,6 +653,105 @@
       .obs-bubble, .obs-editor { max-width: 100%; }
     }
 
+    /* Novo / Conferir, Edição direta, Excluir e Exportar Excel */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .export-btn:hover { background: rgba(255, 255, 255, 0.26); }
+
+    .tag-mini.novo {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+    tr.row.is-novo td { background: #f0f9ff; }
+    tr.row.is-novo td:first-child { box-shadow: inset 3px 0 0 #2563eb; }
+    .mcard.is-novo {
+      border-color: #60a5fa;
+      background: #f0f9ff;
+    }
+
+    .btn-mini-act {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--bd);
+      background: #fff;
+      color: #344054;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+    .btn-mini-act:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn-mini-act.ok-conf {
+      border-color: #86efac;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .btn-mini-act.ok-conf:hover { background: #bbf7d0; }
+    .btn-mini-act.del {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .btn-mini-act.del:hover { background: #fee2e2; }
+
+    .row-editor {
+      margin-top: 8px;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid #93c5fd;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 300px;
+    }
+    .row-editor label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475467;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .row-editor input, .row-editor textarea {
+      width: 100%;
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font: inherit;
+      font-size: 12px;
+      background: #fff;
+    }
+    @media (max-width: 860px) {
+      .row-editor { max-width: 100%; }
+    }
+
     .cal-wrap { display: flex; flex-direction: column; gap: 16px; }
     .cal-month-title {
       font-size: 15px;
@@ -730,9 +830,12 @@
         </h1>
         <p id="sub">Carregando dados...</p>
       </div>
-      <div class="sync-pill" id="syncPill" title="Status da sincronização em tempo real">
-        <span class="sync-dot"></span>
-        <span id="syncText">Inicializando...</span>
+      <div class="header-actions">
+        <button type="button" class="export-btn" id="btnExportXlsx" title="Baixar backup completo em Excel (.xlsx)">⬇ Exportar Excel (.xlsx)</button>
+        <div class="sync-pill" id="syncPill" title="Status da sincronização em tempo real">
+          <span class="sync-dot"></span>
+          <span id="syncText">Inicializando...</span>
+        </div>
       </div>
     </div>
   </header>
@@ -782,7 +885,7 @@
     // Dados reais de fallback (injetados a partir de dados.json caso fetch('dados.json') não esteja disponível no GitHub Pages)
     // __DADOS_START__
     const D_EMBEDDED = {
-    "geradoEm":  "2026-12-18 16:06",
+    "geradoEm":  "2026-12-21 14:22",
     "prazos":  [
                    {
                        "linha":  3,
@@ -2337,7 +2440,7 @@
                        "processo":  "5059683-98.2026.8.08.0024",
                        "peca":  "Contestação",
                        "assunto":  "Afastamento sem remuneração para curso de formação (PCES)",
-                       "observacao":  "Liminar deferida (cumprimento imediato). Solicitar documentos ao apoio (ficha funcional e proc. adm. 10383379/2026)",
+                       "observacao":  "Concessão de tutela de urgência - enviar ao apoio para emissão de circular para cumprimento da decisão). Solicitar documentos ao apoio (ficha funcional e proc. adm. 10383379/2026)",
                        "apoio":  "",
                        "corLinha":  "",
                        "corPeca":  "",
@@ -2352,7 +2455,97 @@
                        "processo":  "5059594-75.2026.8.08.0024",
                        "peca":  "Contestação",
                        "assunto":  "Afastamento sem remuneração para curso de formação (PCES)",
-                       "observacao":  "Liminar deferida (cumprimento imediato). Solicitar documentos ao apoio (ficha funcional e proc. adm. 10081535/2026)",
+                       "observacao":  "Concessão de tutela de urgência - enviar ao apoio para emissão de circular para cumprimento da decisão). Solicitar documentos ao apoio (ficha funcional e proc. adm. 10081535/2026)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  109,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5059954-10.2026.8.08.0024",
+                       "peca":  "Impugnação cumprimento sent",
+                       "assunto":  "1/3 de férias sobre 45 dias - magistério",
+                       "observacao":  "Solicitar documentos ao apoio (pedido de cálculo e minuta de impugnação)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  110,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5059035-21.2026.8.08.0024",
+                       "peca":  "Contestação",
+                       "assunto":  "Nulidade de contrato temporário (FGTS)",
+                       "observacao":  "Solicitar documentos ao apoio (fichas funcionais, financeiras, contratos e aditivos)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  111,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5048653-37.2024.8.08.0024",
+                       "peca":  "Ciência / Manifestação",
+                       "assunto":  "Concurso público - vaga PcD (Professor)",
+                       "observacao":  "Requerimento do perito para pagamento de honorários periciais já depositados",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  112,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJES",
+                       "processo":  "5009575-65.2026.8.08.0024",
+                       "peca":  "Ciência / RPV expedida",
+                       "assunto":  "1/3 de férias",
+                       "observacao":  "RPVs nº 2372/2026 e 2373/2026 expedidas em 18/12/2026 - Solicitar abertura do pagamento e juntar o ateste",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  113,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TJ 2°",
+                       "processo":  "5025036-53.2021.8.08.0024",
+                       "peca":  "Agravo em Recurso Especial",
+                       "assunto":  "Gratificação por laudo de avaliação (COPEA)",
+                       "observacao":  "Decisão inadmitiu REsp do Município (Súmula 7/STJ)",
+                       "apoio":  "",
+                       "corLinha":  "",
+                       "corPeca":  "",
+                       "corApoio":  "",
+                       "concluido":  false
+                   },
+                   {
+                       "linha":  114,
+                       "prazo":  "-",
+                       "prazoIso":  "",
+                       "juizo":  "TRT",
+                       "processo":  "0000089-07.2026.5.17.0004",
+                       "peca":  "[CONFERIR: peça - TRT indisponível]",
+                       "assunto":  "Responsabilidade subsidiária",
+                       "observacao":  "[CONFERIR: Serviço do TRT indisponível para leitura do último andamento]",
                        "apoio":  "",
                        "corLinha":  "",
                        "corPeca":  "",
@@ -2532,16 +2725,23 @@
 
     async function persistProcessState(p, patch) {
       const id = sanitizeDocId(p.processo);
+      const prev = statusMap[id] || {};
       const current = getEffectiveState(p);
       const nextDoc = {
+        ...prev,
         processo: p.processo,
         feito: patch.feito !== undefined ? patch.feito : current.feito,
         responsavel: patch.responsavel !== undefined ? patch.responsavel : current.responsavel,
         rpv: patch.rpv !== undefined ? patch.rpv : current.rpv,
         obs_breno: patch.obs_breno !== undefined ? patch.obs_breno : current.obs_breno,
-        obs_atualizado_em: patch.obs_breno !== undefined ? new Date().toISOString() : current.obs_atualizado_em,
+        obs_atualizado_em: patch.obs_breno !== undefined ? new Date().toISOString() : (current.obs_atualizado_em || null),
+        conferido: patch.conferido !== undefined ? patch.conferido : current.conferido,
+        conferido_em: patch.conferido_em !== undefined ? patch.conferido_em : (prev.conferido_em || null),
         updatedAtClient: new Date().toISOString()
       };
+      for (const k of ["prazo_editado", "peca_editada", "assunto_editado", "observacao_editada", "editado_em", "editado_por", "excluido", "excluido_em"]) {
+        if (patch[k] !== undefined) nextDoc[k] = patch[k];
+      }
 
       statusMap[id] = nextDoc;
       saveLocalStatus(statusMap);
@@ -2619,17 +2819,40 @@
       return "";
     }
 
+    function parsePrazoBrToIso(txt) {
+      const m = String(txt || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+    }
+
     function getEffectiveState(p) {
       const saved = statusMap[sanitizeDocId(p.processo)];
       const autoRpv = hasRpvKeyword(p);
+      const defaultConferido = !(Number(p.linha) >= 109);
       return {
         feito: saved && typeof saved.feito === "boolean" ? saved.feito : !!p.concluido,
         responsavel: saved && typeof saved.responsavel === "string" ? saved.responsavel : defaultResponsavel(p),
         rpv: saved && typeof saved.rpv === "boolean" ? saved.rpv : autoRpv,
         obs_breno: saved && typeof saved.obs_breno === "string" ? saved.obs_breno : "",
         obs_atualizado_em: saved && saved.obs_atualizado_em ? saved.obs_atualizado_em : null,
+        conferido: saved && typeof saved.conferido === "boolean" ? saved.conferido : defaultConferido,
+        excluido: Boolean(saved && saved.excluido === true),
+        prazo_editado: saved && saved.prazo_editado !== undefined ? saved.prazo_editado : null,
+        peca_editada: saved && saved.peca_editada !== undefined ? saved.peca_editada : null,
+        assunto_editado: saved && saved.assunto_editado !== undefined ? saved.assunto_editado : null,
+        observacao_editada: saved && saved.observacao_editada !== undefined ? saved.observacao_editada : null,
+        editado_em: saved && saved.editado_em ? saved.editado_em : null,
         autoRpv
       };
+    }
+
+    function getEffectiveProcess(p, st) {
+      const prazo = st.prazo_editado !== null ? st.prazo_editado : p.prazo;
+      const prazoIso = st.prazo_editado !== null ? parsePrazoBrToIso(st.prazo_editado) : p.prazoIso;
+      const peca = st.peca_editada !== null ? st.peca_editada : p.peca;
+      const assunto = st.assunto_editado !== null ? st.assunto_editado : p.assunto;
+      const observacao = st.observacao_editada !== null ? st.observacao_editada : p.observacao;
+      const d = prazoIso ? dias(prazoIso) : null;
+      return { ...p, prazo, prazoIso, peca, assunto, observacao, d };
     }
 
     function nivel(p, feito) {
@@ -2667,6 +2890,7 @@
     let busca = "";
     const abertos = new Set();
     const obsEditOpen = new Set();
+    const rowEditOpen = new Set();
 
     function preparaDados(dados) {
       D = dados;
@@ -2692,22 +2916,26 @@
     }
 
     function computeStats() {
-      const items = D.prazos.map((p) => {
-        const st = getEffectiveState(p);
-        const niv = nivel(p, st.feito);
-        return { p, st, niv };
-      });
+      const items = D.prazos
+        .map((orig) => {
+          const st = getEffectiveState(orig);
+          const p = getEffectiveProcess(orig, st);
+          const niv = nivel(p, st.feito);
+          return { p, orig, st, niv };
+        })
+        .filter((x) => !x.st.excluido);
 
       const total = items.length;
       const feitos = items.filter((x) => x.st.feito).length;
       const pendentes = total - feitos;
+      const novos = items.filter((x) => !x.st.conferido).length;
       const audiencias = items.filter((x) => x.p.aud).length;
       const rpvs = items.filter((x) => x.st.rpv).length;
       const comRaquel = items.filter((x) => x.st.responsavel === "Com Raquel").length;
       const andreia = items.filter((x) => x.st.responsavel === "Andréia").length;
       const aline = items.filter((x) => x.st.responsavel === "Aline").length;
 
-      return { items, total, pendentes, feitos, audiencias, rpvs, comRaquel, andreia, aline };
+      return { items, total, pendentes, feitos, novos, audiencias, rpvs, comRaquel, andreia, aline };
     }
 
     function renderSummary(stats) {
@@ -2775,6 +3003,7 @@
       const defs = [
         ["todos", "Todos", stats.total],
         ["pendentes", "Pendentes", stats.pendentes],
+        ["novos", "Apenas Novos / Conferir", stats.novos],
         ["feitos", "Feitos", stats.feitos],
         ["audiencias", "Audiências", stats.audiencias],
         ["calendario", "Calendário de Audiências", stats.audiencias],
@@ -3056,8 +3285,59 @@
       );
 
       const actTopKids = [btnFeito, btnRpv];
+      if (!st.conferido) {
+        actTopKids.push(
+          el(
+            "button",
+            {
+              type: "button",
+              class: "btn-mini-act ok-conf",
+              title: "Marcar processo como conferido",
+              onclick: (e) => {
+                stop(e);
+                persistProcessState(p, { conferido: true, conferido_em: new Date().toISOString() });
+              }
+            },
+            "✓ OK / Conferido"
+          )
+        );
+      }
       if (p.aud) actTopKids.push(buildAgendaButton(p));
       actTopKids.push(btnObs);
+      actTopKids.push(
+        el(
+          "button",
+          {
+            type: "button",
+            class: "btn-mini-act",
+            title: "Editar prazo, peça, assunto ou observação",
+            onclick: (e) => {
+              stop(e);
+              if (rowEditOpen.has(docId)) rowEditOpen.delete(docId);
+              else rowEditOpen.add(docId);
+              render();
+            }
+          },
+          "✎ Editar"
+        )
+      );
+      actTopKids.push(
+        el(
+          "button",
+          {
+            type: "button",
+            class: "btn-mini-act del",
+            title: "Excluir lançamento duplicado da visualização",
+            onclick: (e) => {
+              stop(e);
+              if (confirm(`Remover o processo ${p.processo} da visualização do painel?`)) {
+                persistProcessState(p, { excluido: true, excluido_em: new Date().toISOString() });
+              }
+            }
+          },
+          "Excluir"
+        )
+      );
 
       let obsNode = null;
       if (isEditingObs) {
@@ -3139,12 +3419,68 @@
         );
       }
 
+      let rowEditNode = null;
+      if (rowEditOpen.has(docId)) {
+        const inPrazo = el("input", { type: "text", value: p.prazo || "-", placeholder: "DD/MM/AAAA ou -" });
+        const inPeca = el("input", { type: "text", value: p.peca || "" });
+        const inAssunto = el("input", { type: "text", value: p.assunto || "" });
+        const inObs = el("textarea", { rows: "2" });
+        inObs.value = p.observacao || "";
+        [inPrazo, inPeca, inAssunto, inObs].forEach((inp) => (inp.onclick = stop));
+
+        rowEditNode = el(
+          "div",
+          { class: "row-editor", onclick: stop },
+          el("label", null, "Prazo (DD/MM/AAAA ou -)", inPrazo),
+          el("label", null, "Peça / Evento", inPeca),
+          el("label", null, "Assunto", inAssunto),
+          el("label", null, "Observação", inObs),
+          el(
+            "div",
+            { class: "obs-actions" },
+            el(
+              "button",
+              {
+                type: "button",
+                class: "obs-save",
+                onclick: (e) => {
+                  stop(e);
+                  rowEditOpen.delete(docId);
+                  persistProcessState(p, {
+                    prazo_editado: inPrazo.value.trim() || "-",
+                    peca_editada: inPeca.value.trim(),
+                    assunto_editado: inAssunto.value.trim(),
+                    observacao_editada: inObs.value.trim(),
+                    editado_em: new Date().toISOString(),
+                    editado_por: "Painel Web"
+                  });
+                }
+              },
+              "Salvar edição"
+            ),
+            el(
+              "button",
+              {
+                type: "button",
+                onclick: (e) => {
+                  stop(e);
+                  rowEditOpen.delete(docId);
+                  render();
+                }
+              },
+              "Cancelar"
+            )
+          )
+        );
+      }
+
       return el(
         "div",
         { class: "act-group", onclick: stop },
         el("div", { class: "act-top" }, ...actTopKids),
         el("div", { class: "resp-row" }, ...respBtns),
-        obsNode
+        obsNode,
+        rowEditNode
       );
     }
 
@@ -3292,6 +3628,8 @@
         switch (filtroRapido) {
           case "pendentes":
             return !st.feito;
+          case "novos":
+            return !st.conferido;
           case "feitos":
             return st.feito;
           case "audiencias":
@@ -3332,6 +3670,7 @@
 
         const makeTagsInline = () => {
           const box = el("div", { class: "tags-inline" });
+          if (!st.conferido) box.append(el("span", { class: "tag-mini novo" }, "Novo"));
           if (p.aud) box.append(el("span", { class: "tag-mini aud" }, "Audiência"));
           if (st.autoRpv) box.append(el("span", { class: "tag-mini rpv-auto" }, "RPV na planilha"));
           return box;
@@ -3340,7 +3679,7 @@
         const tr = el(
           "tr",
           {
-            class: "row" + (st.feito ? " is-feito" : ""),
+            class: "row" + (st.feito ? " is-feito" : "") + (!st.conferido ? " is-novo" : ""),
             style: `--c:${n.c}`,
             onclick: () => {
               if (abertos.has(p.processo)) abertos.delete(p.processo);
@@ -3371,7 +3710,7 @@
         const mCard = el(
           "div",
           {
-            class: "mcard" + (st.feito ? " is-feito" : ""),
+            class: "mcard" + (st.feito ? " is-feito" : "") + (!st.conferido ? " is-novo" : ""),
             style: `--c:${n.c}`,
             onclick: () => {
               if (abertos.has(p.processo)) abertos.delete(p.processo);
@@ -3440,6 +3779,37 @@
       busca = e.target.value;
       render();
     });
+
+    function exportarExcel() {
+      if (!D) return;
+      if (typeof XLSX === "undefined") {
+        alert("Biblioteca SheetJS ainda carregando ou indisponível. Tente novamente em instantes.");
+        return;
+      }
+      const stats = computeStats();
+      const rows = stats.items.map(({ p, st, niv }) => ({
+        "Linha": p.linha || "",
+        "Situação": NIV[niv]?.t || "",
+        "Prazo": p.prazo || "-",
+        "Juízo": p.juizo || "",
+        "Processo": p.processo || "",
+        "Peça / Evento": p.peca || "",
+        "Assunto": p.assunto || "",
+        "Observação (Planilha/Editada)": p.observacao || "",
+        "Feito": st.feito ? "Sim" : "Não",
+        "RPV": st.rpv ? "Sim" : "Não",
+        "Responsável": st.responsavel || "",
+        "Conferido": st.conferido ? "Sim" : "Não",
+        "Obs. Dr. Breno": st.obs_breno || ""
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "PRAZOS");
+      const dStr = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `PRAZOS-GAP-backup-${dStr}.xlsx`);
+    }
+
+    document.getElementById("btnExportXlsx").addEventListener("click", exportarExcel);
 
     (async function boot() {
       const dados = await carregarDados();
