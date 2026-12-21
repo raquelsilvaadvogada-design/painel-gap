@@ -2727,11 +2727,13 @@
       const id = sanitizeDocId(p.processo);
       const prev = statusMap[id] || {};
       const current = getEffectiveState(p);
+      const nextResponsaveis = patch.responsaveis !== undefined ? patch.responsaveis : current.responsaveis;
       const nextDoc = {
         ...prev,
         processo: p.processo,
         feito: patch.feito !== undefined ? patch.feito : current.feito,
-        responsavel: patch.responsavel !== undefined ? patch.responsavel : current.responsavel,
+        responsaveis: nextResponsaveis,
+        responsavel: nextResponsaveis.join(", "),
         rpv: patch.rpv !== undefined ? patch.rpv : current.rpv,
         obs_breno: patch.obs_breno !== undefined ? patch.obs_breno : current.obs_breno,
         obs_atualizado_em: patch.obs_breno !== undefined ? new Date().toISOString() : (current.obs_atualizado_em || null),
@@ -2828,9 +2830,19 @@
       const saved = statusMap[sanitizeDocId(p.processo)];
       const autoRpv = hasRpvKeyword(p);
       const defaultConferido = !(Number(p.linha) >= 109);
+      let responsaveis = [];
+      if (saved && Array.isArray(saved.responsaveis)) {
+        responsaveis = saved.responsaveis.filter(Boolean);
+      } else if (saved && typeof saved.responsavel === "string") {
+        responsaveis = saved.responsavel ? saved.responsavel.split(",").map((s) => s.trim()).filter(Boolean) : [];
+      } else {
+        const def = defaultResponsavel(p);
+        if (def) responsaveis = [def];
+      }
       return {
         feito: saved && typeof saved.feito === "boolean" ? saved.feito : !!p.concluido,
-        responsavel: saved && typeof saved.responsavel === "string" ? saved.responsavel : defaultResponsavel(p),
+        responsaveis,
+        responsavel: responsaveis.join(", "),
         rpv: saved && typeof saved.rpv === "boolean" ? saved.rpv : autoRpv,
         obs_breno: saved && typeof saved.obs_breno === "string" ? saved.obs_breno : "",
         obs_atualizado_em: saved && saved.obs_atualizado_em ? saved.obs_atualizado_em : null,
@@ -2929,14 +2941,14 @@
 
       const total = items.length;
       const feitos = items.filter((x) => x.st.feito).length;
-      const pendentes = items.filter((x) => !x.st.feito && !x.st.responsavel).length;
+      const pendentes = items.filter((x) => !x.st.feito && x.st.responsaveis.length === 0 && !x.st.solicitar_subsidios).length;
       const novos = items.filter((x) => !x.st.conferido).length;
       const solicitarSubsidios = items.filter((x) => x.st.solicitar_subsidios).length;
       const audiencias = items.filter((x) => x.p.aud).length;
       const rpvs = items.filter((x) => x.st.rpv).length;
-      const comRaquel = items.filter((x) => x.st.responsavel === "Com Raquel").length;
-      const andreia = items.filter((x) => x.st.responsavel === "Andréia").length;
-      const aline = items.filter((x) => x.st.responsavel === "Aline").length;
+      const comRaquel = items.filter((x) => x.st.responsaveis.includes("Com Raquel")).length;
+      const andreia = items.filter((x) => x.st.responsaveis.includes("Andréia")).length;
+      const aline = items.filter((x) => x.st.responsaveis.includes("Aline")).length;
 
       return { items, total, pendentes, feitos, novos, solicitarSubsidios, audiencias, rpvs, comRaquel, andreia, aline };
     }
@@ -3244,22 +3256,25 @@
         st.autoRpv && !st.rpv ? "RPV?" : "RPV"
       );
 
-      const respBtns = ["Andréia", "Aline", "Com Raquel"].map((nome) =>
-        el(
+      const respBtns = ["Andréia", "Aline", "Com Raquel"].map((nome) => {
+        const isOn = st.responsaveis.includes(nome);
+        return el(
           "button",
           {
             type: "button",
-            class: "resp-chip" + (st.responsavel === nome ? " on" : ""),
+            class: "resp-chip" + (isOn ? " on" : ""),
             "data-r": nome,
             onclick: (e) => {
               stop(e);
-              const nextResp = st.responsavel === nome ? "" : nome;
-              persistProcessState(p, { responsavel: nextResp });
+              const nextResp = isOn
+                ? st.responsaveis.filter((r) => r !== nome)
+                : [...st.responsaveis, nome];
+              persistProcessState(p, { responsaveis: nextResp });
             }
           },
           nome
-        )
-      );
+        );
+      });
 
       const docId = sanitizeDocId(p.processo);
       const hasObs = Boolean(st.obs_breno && st.obs_breno.trim());
@@ -3654,7 +3669,7 @@
 
         switch (filtroRapido) {
           case "pendentes":
-            return !st.feito && !st.responsavel;
+            return !st.feito && st.responsaveis.length === 0 && !st.solicitar_subsidios;
           case "novos":
             return !st.conferido;
           case "subsidios":
@@ -3668,7 +3683,7 @@
           case "Com Raquel":
           case "Andréia":
           case "Aline":
-            return st.responsavel === filtroRapido;
+            return st.responsaveis.includes(filtroRapido);
           case "todos":
           default:
             return true;
