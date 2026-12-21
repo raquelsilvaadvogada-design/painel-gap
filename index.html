@@ -2929,7 +2929,7 @@
 
       const total = items.length;
       const feitos = items.filter((x) => x.st.feito).length;
-      const pendentes = total - feitos;
+      const pendentes = items.filter((x) => !x.st.feito && !x.st.responsavel).length;
       const novos = items.filter((x) => !x.st.conferido).length;
       const solicitarSubsidios = items.filter((x) => x.st.solicitar_subsidios).length;
       const audiencias = items.filter((x) => x.p.aud).length;
@@ -3312,7 +3312,7 @@
           {
             type: "button",
             class: "btn-mini-act" + (st.solicitar_subsidios ? " ok-conf" : ""),
-            title: st.solicitar_subsidios ? "Marcar subsídios como pedidos e tirar da aba" : "Transferir para a aba Solicitar subsídios",
+            title: st.solicitar_subsidios ? "Marcar subsídios como solicitados e tirar da aba" : "Transferir para a aba Solicitar subsídios",
             onclick: (e) => {
               stop(e);
               if (st.solicitar_subsidios) {
@@ -3326,7 +3326,7 @@
               }
             }
           },
-          st.solicitar_subsidios ? "✓ Subsídios pedidos" : "→ Solicitar subsídios"
+          st.solicitar_subsidios ? "✓ Subsídios solicitados" : "→ Solicitar subsídios"
         )
       );
       if (p.aud) actTopKids.push(buildAgendaButton(p));
@@ -3654,7 +3654,7 @@
 
         switch (filtroRapido) {
           case "pendentes":
-            return !st.feito;
+            return !st.feito && !st.responsavel;
           case "novos":
             return !st.conferido;
           case "subsidios":
